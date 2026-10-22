@@ -1,0 +1,17 @@
+
+<main class="chat-page">
+  <app-chat-workspace
+    [title]="conversationTitle()"
+    [messages]="messages()"
+    [isGenerating]="isGenerating()"
+    [conversations]="conversations()"
+    [activeConversationId]="activeConversationId()"
+    (sendMessage)="onSendMessage($event)"
+    (suggestedPrompt)="onSuggestedPrompt($event)"
+    (stopGeneration)="onStopGeneration()"
+    (newConversation)="onNewConversation()"
+    (selectConversation)="onSelectConversation($event)"
+    (renameConversation)="onRenameConversation($event)"
+    (deleteConversation)="onDeleteConversation($event)"
+  />
+</main>

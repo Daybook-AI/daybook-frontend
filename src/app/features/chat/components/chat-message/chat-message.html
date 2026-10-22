@@ -1,0 +1,43 @@
+<article class="message" [class.message-user]="!isAssistant" [class.message-assistant]="isAssistant">
+    @if (isAssistant) {
+    <div class="message-meta assistant-meta">
+        <span class="assistant-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+            </svg>
+        </span>
+        <span>Daybook AI</span>
+        <time>{{ formattedTime }}</time>
+    </div>
+
+    <div class="message-bubble assistant-bubble">
+        <p>{{ message.content }}</p>
+    </div>
+
+    <div class="message-actions">
+        <button type="button" class="message-action" (click)="copyMessage()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+            </svg>
+            {{ copied ? 'Copied' : 'Copy' }}
+        </button>
+
+        <button type="button" class="message-action" (click)="rethinkMessage()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 7v5h-5M4 17v-5h5" />
+                <path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2" />
+            </svg>
+            Re-think
+        </button>
+    </div>
+    } @else {
+    <div class="user-message-content">
+        <div class="message-bubble user-bubble">
+            <p>{{ message.content }}</p>
+        </div>
+
+        <time class="user-time">{{ formattedTime }}</time>
+    </div>
+    }
+</article>

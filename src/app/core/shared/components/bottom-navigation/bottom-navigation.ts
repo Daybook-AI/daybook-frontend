@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
@@ -9,6 +9,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styles: ['.active { color: #D9A441; }'],
 })
 export class BottomNavigationComponent {
+  @Input() fixed = true;
+
   readonly items = [
     { label: 'JOURNAL', route: '/journal', icon: 'journal' },
     { label: 'CHAT', route: '/chat', icon: 'chat' },

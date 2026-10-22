@@ -1,0 +1,41 @@
+:host {
+    --daybook-bg: #101114;
+    --daybook-surface: #1b1c20;
+    --daybook-border: #2a2b30;
+    --daybook-text: #f1eee8;
+    --daybook-muted: #898680;
+    --daybook-accent: #f4bd4f;
+
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--daybook-text);
+    background: var(--daybook-bg);
+}
+
+.chat-page {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--daybook-bg);
+}
+
+.chat-page > app-chat-workspace {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.chat-page *,
+.chat-page *::before,
+.chat-page *::after {
+    box-sizing: border-box;
+}

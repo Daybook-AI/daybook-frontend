@@ -63,7 +63,15 @@ export const routes: Routes = [
                     import('../app/features/journal/pages/journal-write/journal-write')
                         .then(c => c.JournalWritePageComponent)
             }
-        ] 
+        ]
+    },
+
+    {
+        path: 'chat',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('../app/features/chat/page/chat-page/chat-page')
+                .then(c => c.ChatPageComponent)
     },
 
     {

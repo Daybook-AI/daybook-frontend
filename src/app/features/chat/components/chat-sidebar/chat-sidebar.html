@@ -1,0 +1,163 @@
+@if (isOpen) {
+<div class="sidebar-backdrop" (click)="closeSidebar.emit()" (keydown.escape)="closeSidebar.emit()"></div>
+}
+
+<aside class="chat-sidebar" [class.sidebar-open]="isOpen" [attr.aria-hidden]="!isOpen"
+    [attr.inert]="!isOpen ? '' : null">
+    <!-- Sidebar header -->
+    <header class="sidebar-header">
+        <div class="sidebar-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 4h12v16H6z" />
+                    <path d="M9 7h6M9 10h6M9 13h4" />
+                </svg>
+            </span>
+
+            <span class="brand-name">
+                Daybook AI<span class="brand-dot">.</span>
+            </span>
+        </div>
+
+        <button type="button" class="sidebar-icon-button close-button" aria-label="Close sidebar"
+            (click)="closeSidebar.emit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 7 10 10M17 7 7 17" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- New conversation -->
+    <div class="sidebar-actions">
+        <button type="button" class="new-chat-button" (click)="onCreateConversation()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+
+            <span>New Chat</span>
+
+            <svg class="new-chat-trailing-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+        </button>
+
+        <!-- Search -->
+        <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.3" />
+                <path d="m16 16 4 4" />
+            </svg>
+
+            <input type="search" placeholder="Search conversations..." aria-label="Search conversations"
+                [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
+
+            @if (searchQuery()) {
+            <button type="button" class="clear-search-button" aria-label="Clear search" (click)="onSearchChange('')">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 7 10 10M17 7 7 17" />
+                </svg>
+            </button>
+            }
+        </label>
+    </div>
+
+    <!-- Conversation list -->
+    <div class="conversation-list">
+        @if (conversationGroups().length > 0) {
+        @for (group of conversationGroups(); track group.title) {
+        <section class="conversation-group">
+            <div class="group-heading">
+                <h2>{{ group.title }}</h2>
+                <span>{{ group.conversations.length }}</span>
+            </div>
+
+            @for (
+            conversation of group.conversations;
+            track conversation.id
+            ) {
+            <div class="conversation-item" [class.conversation-active]="
+                conversation.id === activeConversationId
+              " [class.conversation-menu-open]="
+                openMenuId() === conversation.id
+              ">
+                <button type="button" class="conversation-select" [attr.aria-current]="
+                  conversation.id === activeConversationId
+                    ? 'page'
+                    : null
+                " [attr.aria-label]="'Open ' + conversation.title" (click)="onSelectConversation(conversation)">
+                    <svg class="conversation-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 5h16v12H9l-5 3z" />
+                    </svg>
+
+                    @if (editingConversationId() === conversation.id) {
+                    <input class="rename-input" type="text" aria-label="Rename conversation" maxlength="100"
+                        [ngModel]="editingTitle()" (ngModelChange)="editingTitle.set($event)"
+                        (keydown)="onRenameKeydown($event)" (click)="$event.stopPropagation()" (blur)="saveRename()" />
+                    } @else {
+                    <span class="conversation-title">
+                        {{ conversation.title }}
+                    </span>
+                    }
+                </button>
+
+                <button type="button" class="sidebar-icon-button conversation-menu-trigger"
+                    [attr.aria-label]="'Actions for ' + conversation.title"
+                    [attr.aria-expanded]="openMenuId() === conversation.id"
+                    (click)="toggleMenu(conversation.id, $event)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="5" cy="12" r="1" />
+                        <circle cx="12" cy="12" r="1" />
+                        <circle cx="19" cy="12" r="1" />
+                    </svg>
+                </button>
+
+                @if (openMenuId() === conversation.id) {
+                <div class="conversation-context-menu">
+                    <button type="button" (click)="startRename(conversation)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m14 5 5 5M4 20l4.5-1 11-11-3.5-3.5-11 11z" />
+                        </svg>
+                        <span>Rename</span>
+                    </button>
+
+                    <button type="button" class="delete-action" (click)="onDeleteConversation(conversation.id)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                        </svg>
+                        <span>Delete</span>
+                    </button>
+                </div>
+                }
+            </div>
+            }
+        </section>
+        }
+        } @else {
+        <div class="sidebar-empty-state">
+            <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 5h16v12H9l-5 3z" />
+                </svg>
+            </span>
+
+            <h2>
+                {{ searchQuery() ? 'No conversations found' : 'No conversations yet' }}
+            </h2>
+
+            <p>
+                {{
+                searchQuery()
+                ? 'Try another search term.'
+                : "Start a conversation whenever you're ready."
+                }}
+            </p>
+
+            @if (searchQuery()) {
+            <button type="button" class="empty-action" (click)="onSearchChange('')">
+                Clear search
+            </button>
+            }
+        </div>
+        }
+    </div>
+</aside>
