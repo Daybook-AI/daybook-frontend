@@ -85,6 +85,20 @@ export class AuthService {
         );
     }
 
+    sendResetLink(email: string): Observable<IApiResponse> {
+        return this._httpClient.post<IApiResponse>(
+            `${this._api}/forgot-password`,
+            { email }
+        );
+    }
+
+    resetPassword(token: string, password: string): Observable<IApiResponse> {
+        return this._httpClient.post<IApiResponse>(
+            `${this._api}/change-password`,
+            { token, password }
+        );
+    }
+
     // Restore the session after a browser reload.
     restoreSession(): Observable<IUser | null> {
         this._status.set('loading');

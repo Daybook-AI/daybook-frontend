@@ -23,6 +23,8 @@ export class LoginComponent {
   isLoading = false;
   showPassword = false;
   errorMessage = '';
+  isForgotPassword = false;
+  resetLinkSuccessMessage = '';
 
   readonly loginForm = this._fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -37,6 +39,26 @@ export class LoginComponent {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.resetLinkSuccessMessage = '';
+
+    if (this.isForgotPassword) {
+      const payload = this.loginForm.getRawValue();
+
+      if (!payload.email) {
+        this.errorMessage = 'Please enter the email';
+        return;
+      }
+
+      this._authService.sendResetLink(payload.email)
+        .pipe(finalize(() => (this.isLoading = false)))
+        .subscribe({
+          next: (res) => {
+            this.resetLinkSuccessMessage = res.message;
+          },
+          error: (err) => (this.errorMessage = err.error?.message ?? 'Failed to send reset link.')
+        })
+      return;
+    }
 
     this._authService
       .login(this.loginForm.getRawValue())
@@ -54,5 +76,12 @@ export class LoginComponent {
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
+  }
+
+  resetPasswordLink() {
+    this.isForgotPassword = true;
+    this.loginForm.reset();
+    this.errorMessage = '';
+    this.loginForm.get('password')?.disable();
   }
 }

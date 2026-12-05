@@ -24,13 +24,19 @@
 
             <!-- Heading -->
             <div class="mb-9">
-                <h1 class="font-serif text-3xl leading-tight tracking-tight
-                 sm:text-4xl">
-                    Welcome back.
+                <h1 class="font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
+                    {{ isForgotPassword ? 'Forgot Password?' : 'Welcome back!' }}
                 </h1>
 
                 <p class="mt-3 text-sm leading-6 text-[#9A9DA5]">
-                    Your space is waiting. Pick up where you left off.
+                    @if (resetLinkSuccessMessage) {
+                    {{resetLinkSuccessMessage}}
+                    }@else {
+                    {{ isForgotPassword
+                    ? "Enter your email address and we'll send you a link to reset your password."
+                    : 'Your space is waiting. Pick up where you left off.'
+                    }}
+                    }
                 </p>
             </div>
 
@@ -81,16 +87,16 @@
                 </div>
 
                 <!-- Password -->
-                <div>
+                <div [hidden]="isForgotPassword">
                     <div class="mb-2 flex items-center justify-between gap-3">
                         <label for="password" class="block text-xs font-medium text-[#F4F1EA]">
                             Password
                         </label>
 
-                        <a routerLink="/auth/forgot-password" class="text-[11px] text-[#F0C674]
+                        <button (click)="resetPasswordLink()" class="text-[11px] text-[#F0C674]
                      transition hover:text-[#D9A441]">
                             Forgot password?
-                        </a>
+                        </button>
                     </div>
 
                     <div class="relative">
@@ -151,22 +157,9 @@
                  focus-visible:outline-offset-4
                  focus-visible:outline-[#D9A441]">
                     @if (isLoading) {
-                    <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none"
-                        viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0
-                   C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-
-                    Signing in...
+                    {{isForgotPassword ? 'Sending...' :'Signing in...'}}
                     } @else {
-                    Sign in
-
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.7" class="h-4 w-4">
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                    </svg>
+                    {{isForgotPassword ? 'Send reset link' : 'Sign in'}}
                     }
                 </button>
             </form>
