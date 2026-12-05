@@ -1,16 +1,26 @@
-export type ChatRole = 'user' | 'assistant';
+export type ChatRole = 'USER' | 'ASSISTANT';
 
 export interface IChatMessage {
-    id: string;
+    id: number;
     role: ChatRole;
     content: string;
-    createdAt: Date;
-    status?: 'sending' | 'sent' | 'error';
+    createdAt: Date | string;
+    status?: 'sending' | 'sent' | 'error' | 'stopped';
 }
 
 export interface IChatConversation {
-    id: string;
+    id: number;
     title: string;
-    updatedAt: Date;
+    updatedAt: Date | string;
+    messages?: IChatMessage[];
+}
+
+export interface ISendMessage {
+    conversationId: number | null;
+    content: string;
+}
+
+export interface IChatThreadResponse {
+    conversation: IChatConversation;
     messages: IChatMessage[];
 }

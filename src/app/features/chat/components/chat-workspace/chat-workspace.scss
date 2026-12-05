@@ -144,6 +144,7 @@
 .conversation-content {
     flex: 1 1 0;
     min-height: 0;
+    min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -154,12 +155,21 @@
 .message-list {
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     gap: 18px;
     width: 100%;
     max-width: 760px;
     min-height: 100%;
+    min-width: 0;
     margin-inline: auto;
     padding: 20px 16px 24px;
+}
+
+.conversation-loading {
+    padding: 32px 16px;
+    color: var(--chat-muted);
+    font-size: 12px;
+    text-align: center;
 }
 
 .generating-indicator {
@@ -265,6 +275,24 @@
 }
 
 @media (min-width: 768px) {
+    .chat-workspace.sidebar-open {
+        padding-left: min(82vw, 320px);
+    }
+
+    .chat-workspace.sidebar-open .sidebar-backdrop {
+        display: none;
+    }
+
+    .chat-workspace .chat-sidebar {
+        width: min(82vw, 320px);
+        transform: translateX(-102%);
+        visibility: hidden;
+    }
+
+    .chat-workspace .chat-sidebar.sidebar-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
 
     .app-header,
     .conversation-header {

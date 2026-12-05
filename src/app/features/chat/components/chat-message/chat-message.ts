@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { marked } from 'marked';
 import { IChatMessage } from '../../interfaces/chat-message.interface';
 
 @Component({
@@ -13,7 +14,7 @@ export class ChatMessageComponent {
   copied = false;
 
   get isAssistant(): boolean {
-    return this.message.role === 'assistant';
+    return this.message.role === 'ASSISTANT';
   }
 
   get formattedTime(): string {
@@ -22,6 +23,14 @@ export class ChatMessageComponent {
       minute: '2-digit',
       hour12: true,
     }).format(new Date(this.message.createdAt));
+  }
+
+  get renderedContent(): string {
+    return marked.parse(this.message.content, {
+      async: false,
+      breaks: true,
+      gfm: true,
+    });
   }
 
   async copyMessage(): Promise<void> {

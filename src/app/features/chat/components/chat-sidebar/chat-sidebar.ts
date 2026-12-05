@@ -2,6 +2,7 @@
 import {
   Component,
   EventEmitter,
+  HostListener,
   Input,
   Output,
   computed,
@@ -9,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IChatConversation } from '../../interfaces/chat-message.interface';
+import { ConfirmBoxComponent } from '../../../../core/shared/components/confirm-box/confirm-box';
 
 type ConversationGroupKey =
   | 'Today'
@@ -24,35 +26,47 @@ interface ConversationGroup {
 @Component({
   selector: 'app-chat-sidebar',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ConfirmBoxComponent],
   templateUrl: './chat-sidebar.html',
   styleUrl: './chat-sidebar.scss',
 })
 export class ChatSidebarComponent {
   @Input() isOpen = false;
-  @Input() activeConversationId: string | null = null;
-  @Input() conversations: IChatConversation[] = [];
+  @Input() isLoading = false;
+  @Input() activeConversationId: number | null = null;
+
+  private readonly _conversations = signal<IChatConversation[]>([]);
+
+  @Input()
+  set conversations(value: IChatConversation[]) {
+    this._conversations.set(value ?? []);
+  }
+
+  get conversations(): IChatConversation[] {
+    return this._conversations();
+  }
 
   @Output() closeSidebar = new EventEmitter<void>();
   @Output() createConversation = new EventEmitter<void>();
   @Output() selectConversation =
     new EventEmitter<IChatConversation>();
   @Output() renameConversation = new EventEmitter<{
-    id: string;
+    id: number;
     title: string;
   }>();
-  @Output() deleteConversation = new EventEmitter<string>();
+  @Output() deleteConversation = new EventEmitter<number>();
   @Output() navigate = new EventEmitter<'journal' | 'chat' | 'insights'>();
 
   readonly searchQuery = signal('');
-  readonly openMenuId = signal<string | null>(null);
-  readonly editingConversationId = signal<string | null>(null);
+  readonly openMenuId = signal<number | null>(null);
+  readonly editingConversationId = signal<number | null>(null);
   readonly editingTitle = signal('');
+  readonly conversationPendingDeletion = signal<IChatConversation | null>(null);
 
   readonly filteredConversations = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
 
-    return [...this.conversations]
+    return [...this._conversations()]
       .filter((conversation) =>
         conversation.title.toLowerCase().includes(query),
       )
@@ -136,7 +150,7 @@ export class ChatSidebarComponent {
     this.closeSidebar.emit();
   }
 
-  toggleMenu(id: string, event: MouseEvent): void {
+  toggleMenu(id: number, event: MouseEvent): void {
     event.stopPropagation();
 
     this.openMenuId.update((current) => current === id ? null : id);
@@ -152,7 +166,7 @@ export class ChatSidebarComponent {
     const id = this.editingConversationId();
     const title = this.editingTitle().trim();
 
-    if (!id) {
+    if (id === null) {
       return;
     }
 
@@ -180,16 +194,39 @@ export class ChatSidebarComponent {
     }
   }
 
-  onDeleteConversation(id: string): void {
+  onDeleteConversation(id: number): void {
     this.openMenuId.set(null);
     this.cancelRename();
-    this.deleteConversation.emit(id);
+    this.conversationPendingDeletion.set(
+      this._conversations().find((conversation) => conversation.id === id) ?? null,
+    );
+  }
+
+  confirmDeleteConversation(): void {
+    const conversation = this.conversationPendingDeletion();
+    if (!conversation) {
+      return;
+    }
+
+    this.conversationPendingDeletion.set(null);
+    this.deleteConversation.emit(conversation.id);
+  }
+
+  cancelDeleteConversation(): void {
+    this.conversationPendingDeletion.set(null);
   }
 
   trackByConversationId(
     _: number,
     conversation: IChatConversation,
-  ): string {
+  ): number {
     return conversation.id;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isOpen) {
+      this.closeSidebar.emit();
+    }
   }
 }

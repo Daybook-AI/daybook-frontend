@@ -27,6 +27,8 @@ textarea {
     padding: 2px 0;
     resize: none;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--daybook-border, #2a2b30) transparent;
     border: 0;
     outline: 0;
     background: transparent;

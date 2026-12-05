@@ -1,6 +1,6 @@
-<div class="chat-workspace">
+<div class="chat-workspace" [class.sidebar-open]="isSidebarOpen()">
     <app-chat-sidebar [isOpen]="isSidebarOpen()" [conversations]="conversations"
-        [activeConversationId]="activeConversationId" (closeSidebar)="closeSidebar()"
+        [isLoading]="isLoadingConversations" [activeConversationId]="activeConversationId" (closeSidebar)="closeSidebar()"
         (createConversation)="onNewConversation()" (selectConversation)="selectConversation.emit($event)"
         (renameConversation)="renameConversation.emit($event)" (deleteConversation)="deleteConversation.emit($event)"
         (navigate)="navigate.emit($event)" />
@@ -15,7 +15,7 @@
         </button>
 
         <div class="app-brand">
-            <div class="brand-title">
+            <div class="brand-title"> 
                 Daybook Chat <span class="brand-dot"></span>
             </div>
             <span class="brand-subtitle">AI SANCTUARY ACTIVE</span>
@@ -49,23 +49,17 @@
     <!-- Scrollable conversation area -->
     <section #messageContainer class="conversation-content" aria-label="Chat conversation" (scroll)="onMessageScroll()">
         @if (messages.length === 0) {
+        @if (isLoadingConversation) {
+        <div class="conversation-loading" role="status">Loading conversation...</div>
+        } @else {
         <app-chat-empty-state (promptSelected)="onSuggestedPrompt($event)" />
+        }
         } @else {
         <div class="message-list">
             @for (message of messages; track message.id) {
             <app-chat-message [message]="message" />
             }
 
-            @if (isGenerating) {
-            <div class="generating-indicator" role="status">
-                <span class="typing-dots">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </span>
-                <span>Daybook AI is thinking...</span>
-            </div>
-            }
         </div>
         }
     </section>

@@ -36,31 +36,55 @@ export class ChatWorkspaceComponent
   @Input() title = 'New Chat';
   @Input() messages: IChatMessage[] = [];
   @Input() isGenerating = false;
+  @Input() isLoadingConversation = false;
+  @Input() isLoadingConversations = false;
   @Input() conversations: IChatConversation[] = [];
-  @Input() activeConversationId: string | null = null;
+  @Input() activeConversationId: number | null = null;
 
   @Output() sendMessage = new EventEmitter<string>();
   @Output() suggestedPrompt = new EventEmitter<string>();
   @Output() stopGeneration = new EventEmitter<void>();
   @Output() newConversation = new EventEmitter<void>();
   @Output() selectConversation = new EventEmitter<IChatConversation>();
-  @Output() deleteConversation = new EventEmitter<string>();
+  @Output() deleteConversation = new EventEmitter<number>();
   @Output() navigate = new EventEmitter<'journal' | 'chat' | 'insights'>();
   @Output() renameConversation = new EventEmitter<{
-    id: string;
+    id: number;
     title: string;
   }>();
+  @Output() sidebarOpened = new EventEmitter<void>();
 
   @ViewChild('messageContainer')
   private messageContainer?: ElementRef<HTMLElement>;
 
   private shouldScrollToBottom = true;
-  private previousMessageCount = 0;
+  private isNearBottom = true;
 
   readonly isSidebarOpen = signal(false);
 
+  constructor() {
+    if (window.matchMedia('(min-width: 768px)').matches) {
+      this.isSidebarOpen.set(true);
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['messages'] || changes['isGenerating']) {
+    if (changes['activeConversationId']) {
+      this.shouldScrollToBottom = true;
+      this.isNearBottom = true;
+      return;
+    }
+
+    if (changes['messages']) {
+      const previousMessages = changes['messages'].previousValue as IChatMessage[] | undefined;
+      const currentMessages = changes['messages'].currentValue as IChatMessage[];
+      const lastMessage = currentMessages.at(-1);
+      const userJustSentMessage =
+        lastMessage?.role === 'USER' &&
+        previousMessages?.at(-1)?.id !== lastMessage.id;
+
+      this.shouldScrollToBottom = this.isNearBottom || userJustSentMessage;
+    } else if (changes['isGenerating'] && this.isNearBottom) {
       this.shouldScrollToBottom = true;
     }
   }
@@ -75,9 +99,8 @@ export class ChatWorkspaceComponent
     if (element) {
       element.scrollTop = element.scrollHeight;
       this.shouldScrollToBottom = false;
+      this.isNearBottom = true;
     }
-
-    this.previousMessageCount = this.messages.length;
   }
 
   onMessageScroll(): void {
@@ -91,7 +114,7 @@ export class ChatWorkspaceComponent
       element.scrollHeight - element.scrollTop - element.clientHeight;
 
     // Follow new messages only when the user is already near the bottom.
-    this.shouldScrollToBottom = distanceFromBottom < 100;
+    this.isNearBottom = distanceFromBottom < 100;
   }
 
   onSendMessage(content: string): void {
@@ -110,12 +133,17 @@ export class ChatWorkspaceComponent
     this.newConversation.emit();
   }
 
-  trackByMessageId(_: number, message: IChatMessage): string {
+  trackByMessageId(_: number, message: IChatMessage): number {
     return message.id;
   }
 
   toggleSidebar(): void {
-    this.isSidebarOpen.update((open) => !open);
+    const shouldOpen = !this.isSidebarOpen();
+    this.isSidebarOpen.set(shouldOpen);
+
+    if (shouldOpen) {
+      this.sidebarOpened.emit();
+    }
   }
 
   closeSidebar(): void {

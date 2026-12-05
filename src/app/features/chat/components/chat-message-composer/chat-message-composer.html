@@ -4,7 +4,8 @@
     </label>
 
     <textarea #messageInput id="chat-message-input" name="message" [(ngModel)]="draft" (input)="onInput()"
-        (keydown)="onKeydown($event)" placeholder="Ask anything..." rows="1" maxlength="10000"
+        (keydown)="onKeydown($event)" placeholder="Ask anything..." rows="1"
+        [attr.maxlength]="maxMessageLength"
         [disabled]="isGenerating"></textarea>
 
     <div class="composer-toolbar">

@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+const MAX_MESSAGE_LENGTH = 10_000;
+
 @Component({
   selector: 'app-chat-message-composer',
   standalone: true,
@@ -17,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class ChatMessageComposerComponent {
   @Input() isGenerating = false;
+  readonly maxMessageLength = MAX_MESSAGE_LENGTH;
 
   @Output() sendMessage = new EventEmitter<string>();
   @Output() stopGeneration = new EventEmitter<void>();
@@ -37,6 +40,10 @@ export class ChatMessageComposerComponent {
       return;
     }
 
+    if (this.draft.length > MAX_MESSAGE_LENGTH) {
+      this.draft = this.draft.slice(0, MAX_MESSAGE_LENGTH);
+    }
+
     textarea.style.height = 'auto';
     textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
   }
@@ -49,7 +56,7 @@ export class ChatMessageComposerComponent {
   }
 
   submitMessage(): void {
-    const content = this.draft.trim();
+    const content = this.draft.slice(0, MAX_MESSAGE_LENGTH).trim();
 
     if (!content || this.isGenerating) {
       return;

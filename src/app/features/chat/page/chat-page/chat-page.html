@@ -4,6 +4,8 @@
     [title]="conversationTitle()"
     [messages]="messages()"
     [isGenerating]="isGenerating()"
+    [isLoadingConversation]="isLoadingConversation()"
+    [isLoadingConversations]="isLoadingConversations()"
     [conversations]="conversations()"
     [activeConversationId]="activeConversationId()"
     (sendMessage)="onSendMessage($event)"
@@ -13,5 +15,6 @@
     (selectConversation)="onSelectConversation($event)"
     (renameConversation)="onRenameConversation($event)"
     (deleteConversation)="onDeleteConversation($event)"
+    (sidebarOpened)="onSidebarOpened()"
   />
 </main>

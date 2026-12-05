@@ -1,5 +1,5 @@
 @if (isOpen) {
-<div class="sidebar-backdrop" (click)="closeSidebar.emit()" (keydown.escape)="closeSidebar.emit()"></div>
+<div class="sidebar-backdrop" aria-hidden="true" (click)="closeSidebar.emit()"></div>
 }
 
 <aside class="chat-sidebar" [class.sidebar-open]="isOpen" [attr.aria-hidden]="!isOpen"
@@ -63,7 +63,9 @@
 
     <!-- Conversation list -->
     <div class="conversation-list">
-        @if (conversationGroups().length > 0) {
+        @if (isLoading && conversations.length === 0) {
+        <div class="sidebar-loading" role="status">Loading conversations...</div>
+        } @else if (conversationGroups().length > 0) {
         @for (group of conversationGroups(); track group.title) {
         <section class="conversation-group">
             <div class="group-heading">
@@ -80,25 +82,23 @@
               " [class.conversation-menu-open]="
                 openMenuId() === conversation.id
               ">
+                @if (editingConversationId() === conversation.id) {
+                <input class="rename-input" type="text" aria-label="Rename conversation" maxlength="100"
+                    [ngModel]="editingTitle()" (ngModelChange)="editingTitle.set($event)"
+                    (keydown)="onRenameKeydown($event)" (click)="$event.stopPropagation()" (blur)="saveRename()" />
+                } @else {
                 <button type="button" class="conversation-select" [attr.aria-current]="
-                  conversation.id === activeConversationId
-                    ? 'page'
-                    : null
-                " [attr.aria-label]="'Open ' + conversation.title" (click)="onSelectConversation(conversation)">
+                    conversation.id === activeConversationId ? 'page' : null
+                  " [attr.aria-label]="'Open ' + conversation.title" (click)="onSelectConversation(conversation)">
                     <svg class="conversation-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 5h16v12H9l-5 3z" />
                     </svg>
 
-                    @if (editingConversationId() === conversation.id) {
-                    <input class="rename-input" type="text" aria-label="Rename conversation" maxlength="100"
-                        [ngModel]="editingTitle()" (ngModelChange)="editingTitle.set($event)"
-                        (keydown)="onRenameKeydown($event)" (click)="$event.stopPropagation()" (blur)="saveRename()" />
-                    } @else {
                     <span class="conversation-title">
                         {{ conversation.title }}
                     </span>
-                    }
                 </button>
+                }
 
                 <button type="button" class="sidebar-icon-button conversation-menu-trigger"
                     [attr.aria-label]="'Actions for ' + conversation.title"
@@ -161,3 +161,15 @@
         }
     </div>
 </aside>
+
+@if (conversationPendingDeletion(); as conversation) {
+<app-confirm-box
+    title="Delete this conversation?"
+    [message]="'“' + conversation.title + '” and its messages will be permanently deleted. This cannot be undone.'"
+    confirmText="Delete conversation"
+    cancelText="Keep conversation"
+    variant="danger"
+    (confirm)="confirmDeleteConversation()"
+    (cancel)="cancelDeleteConversation()"
+/>
+}

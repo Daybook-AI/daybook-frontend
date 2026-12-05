@@ -38,6 +38,26 @@
     }
 }
 
+.user-meta {
+    justify-content: flex-end;
+    width: 100%;
+    margin-bottom: 6px;
+    color: var(--daybook-text, #f1eee8);
+
+    time {
+        margin-left: 2px;
+        font-size: 10px;
+        font-weight: 400;
+        color: var(--daybook-muted, #898680);
+    }
+}
+
+.message-role {
+    color: var(--daybook-muted, #898680);
+    font-size: 10px;
+    font-weight: 400;
+}
+
 .assistant-mark {
     display: grid;
     place-items: center;
@@ -64,13 +84,145 @@
     padding: 11px 13px;
     border-radius: 13px;
 
-    p {
+    .message-markdown {
         margin: 0;
         font-size: 13px;
         line-height: 1.65;
         overflow-wrap: anywhere;
-        white-space: pre-wrap;
     }
+
+    .message-markdown > :first-child {
+        margin-top: 0;
+    }
+
+    .message-markdown > :last-child {
+        margin-bottom: 0;
+    }
+
+    .message-markdown p,
+    .message-markdown ul,
+    .message-markdown ol,
+    .message-markdown blockquote,
+    .message-markdown pre,
+    .message-markdown table {
+        margin: 0 0 10px;
+    }
+
+    .message-markdown ul,
+    .message-markdown ol {
+        padding-left: 22px;
+    }
+
+    .message-markdown li + li {
+        margin-top: 4px;
+    }
+
+    .message-markdown h1,
+    .message-markdown h2,
+    .message-markdown h3,
+    .message-markdown h4,
+    .message-markdown h5,
+    .message-markdown h6 {
+        margin: 14px 0 7px;
+        font-size: 1.1em;
+        line-height: 1.4;
+    }
+
+    .message-markdown blockquote {
+        padding-left: 12px;
+        border-left: 3px solid var(--daybook-accent, #f4bd4f);
+        color: var(--daybook-muted, #898680);
+    }
+
+    .message-markdown :not(pre) > code {
+        padding: 2px 5px;
+        background: rgb(0 0 0 / 22%);
+        border-radius: 4px;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 0.92em;
+    }
+
+    .message-markdown pre {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 10px 12px;
+        background: rgb(0 0 0 / 25%);
+        border-radius: 8px;
+    }
+
+    .message-markdown pre code {
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        white-space: pre;
+    }
+
+    .message-markdown a {
+        color: var(--daybook-accent, #f4bd4f);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .message-markdown table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+    }
+
+    .message-markdown th,
+    .message-markdown td {
+        padding: 5px 8px;
+        border: 1px solid var(--daybook-border, #2a2b30);
+    }
+}
+
+.user-message-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 4px 4px 0;
+    color: var(--daybook-muted, #898680);
+    font-size: 10px;
+}
+
+.thinking-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    i {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--daybook-accent, #f4bd4f);
+        animation: thinking-pulse 1s infinite ease-in-out;
+    }
+
+    i:nth-child(2) {
+        animation-delay: 150ms;
+    }
+
+    i:nth-child(3) {
+        animation-delay: 300ms;
+    }
+}
+
+@keyframes thinking-pulse {
+    0%,
+    60%,
+    100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
+
+.message-error {
+    color: #e9a39a;
 }
 
 .assistant-bubble {
@@ -141,6 +293,12 @@
 
         p {
             font-size: 12px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .thinking-dots i {
+                animation: none;
+            }
         }
     }
 }
