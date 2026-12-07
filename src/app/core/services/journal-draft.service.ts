@@ -14,6 +14,8 @@ export const EMPTY_JOURNAL_DOCUMENT: IJournalDocument = {
 };
 
 export function extractJournalText(document: IJournalDocument | null | undefined): string {
+  if (!document) return '';
+
   const visited = new Set<object>();
   const texts: string[] = [];
 
