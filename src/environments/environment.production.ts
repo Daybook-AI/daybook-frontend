@@ -1,3 +1,3 @@
 export const environment = {
-    apiUrl: 'https://api.example.com/api',
+    apiUrl: 'https://54.153.138.154.sslip.io/api',
 };
