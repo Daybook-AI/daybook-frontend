@@ -28,6 +28,13 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('../app/features/auth/pages/login/login')
                         .then(m => m.LoginComponent)
+            },
+
+            {
+                path: 'reset-password',
+                loadComponent: () =>
+                    import('../app/features/auth/pages/reset-password/reset-password')
+                        .then(m => m.ResetPasswordComponent)
             }
 
         ]
@@ -63,7 +70,15 @@ export const routes: Routes = [
                     import('../app/features/journal/pages/journal-write/journal-write')
                         .then(c => c.JournalWritePageComponent)
             }
-        ] 
+        ]
+    },
+
+    {
+        path: 'chat',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('../app/features/chat/page/chat-page/chat-page')
+                .then(c => c.ChatPageComponent)
     },
 
     {

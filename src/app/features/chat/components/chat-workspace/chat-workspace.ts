@@ -1,0 +1,152 @@
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  signal,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import { IChatConversation, IChatMessage } from '../../interfaces/chat-message.interface';
+import { ChatEmptyStateComponent } from '../chat-empty-state/chat-empty-state';
+import { ChatMessageComponent } from '../chat-message/chat-message';
+import { ChatMessageComposerComponent } from '../chat-message-composer/chat-message-composer';
+import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
+import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
+
+
+@Component({
+  selector: 'app-chat-workspace',
+  standalone: true,
+  imports: [
+    ChatEmptyStateComponent,
+    ChatMessageComponent,
+    ChatMessageComposerComponent,
+    BottomNavigationComponent,
+    ChatSidebarComponent
+],
+  templateUrl: './chat-workspace.html',
+  styleUrl: './chat-workspace.scss',
+})
+export class ChatWorkspaceComponent
+  implements AfterViewChecked, OnChanges {
+  @Input() title = 'New Chat';
+  @Input() messages: IChatMessage[] = [];
+  @Input() isGenerating = false;
+  @Input() isLoadingConversation = false;
+  @Input() isLoadingConversations = false;
+  @Input() conversations: IChatConversation[] = [];
+  @Input() activeConversationId: number | null = null;
+
+  @Output() sendMessage = new EventEmitter<string>();
+  @Output() suggestedPrompt = new EventEmitter<string>();
+  @Output() stopGeneration = new EventEmitter<void>();
+  @Output() newConversation = new EventEmitter<void>();
+  @Output() selectConversation = new EventEmitter<IChatConversation>();
+  @Output() deleteConversation = new EventEmitter<number>();
+  @Output() navigate = new EventEmitter<'journal' | 'chat' | 'insights'>();
+  @Output() renameConversation = new EventEmitter<{
+    id: number;
+    title: string;
+  }>();
+  @Output() sidebarOpened = new EventEmitter<void>();
+
+  @ViewChild('messageContainer')
+  private messageContainer?: ElementRef<HTMLElement>;
+
+  private shouldScrollToBottom = true;
+  private isNearBottom = true;
+
+  readonly isSidebarOpen = signal(false);
+
+  constructor() {
+    if (window.matchMedia('(min-width: 768px)').matches) {
+      this.isSidebarOpen.set(true);
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['activeConversationId']) {
+      this.shouldScrollToBottom = true;
+      this.isNearBottom = true;
+      return;
+    }
+
+    if (changes['messages']) {
+      const previousMessages = changes['messages'].previousValue as IChatMessage[] | undefined;
+      const currentMessages = changes['messages'].currentValue as IChatMessage[];
+      const lastMessage = currentMessages.at(-1);
+      const userJustSentMessage =
+        lastMessage?.role === 'USER' &&
+        previousMessages?.at(-1)?.id !== lastMessage.id;
+
+      this.shouldScrollToBottom = this.isNearBottom || userJustSentMessage;
+    } else if (changes['isGenerating'] && this.isNearBottom) {
+      this.shouldScrollToBottom = true;
+    }
+  }
+
+  ngAfterViewChecked(): void {
+    if (!this.shouldScrollToBottom) {
+      return;
+    }
+
+    const element = this.messageContainer?.nativeElement;
+
+    if (element) {
+      element.scrollTop = element.scrollHeight;
+      this.shouldScrollToBottom = false;
+      this.isNearBottom = true;
+    }
+  }
+
+  onMessageScroll(): void {
+    const element = this.messageContainer?.nativeElement;
+
+    if (!element) {
+      return;
+    }
+
+    const distanceFromBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight;
+
+    // Follow new messages only when the user is already near the bottom.
+    this.isNearBottom = distanceFromBottom < 100;
+  }
+
+  onSendMessage(content: string): void {
+    this.sendMessage.emit(content);
+  }
+
+  onSuggestedPrompt(prompt: string): void {
+    this.suggestedPrompt.emit(prompt);
+  }
+
+  onStopGeneration(): void {
+    this.stopGeneration.emit();
+  }
+
+  onNewConversation(): void {
+    this.newConversation.emit();
+  }
+
+  trackByMessageId(_: number, message: IChatMessage): number {
+    return message.id;
+  }
+
+  toggleSidebar(): void {
+    const shouldOpen = !this.isSidebarOpen();
+    this.isSidebarOpen.set(shouldOpen);
+
+    if (shouldOpen) {
+      this.sidebarOpened.emit();
+    }
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen.set(false);
+  }
+}

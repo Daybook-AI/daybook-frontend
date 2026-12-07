@@ -1,0 +1,78 @@
+<div class="chat-workspace" [class.sidebar-open]="isSidebarOpen()">
+    <app-chat-sidebar [isOpen]="isSidebarOpen()" [conversations]="conversations"
+        [isLoading]="isLoadingConversations" [activeConversationId]="activeConversationId" (closeSidebar)="closeSidebar()"
+        (createConversation)="onNewConversation()" (selectConversation)="selectConversation.emit($event)"
+        (renameConversation)="renameConversation.emit($event)" (deleteConversation)="deleteConversation.emit($event)"
+        (navigate)="navigate.emit($event)" />
+
+    <!-- App header -->
+    <header class="app-header">
+        <button type="button" class="icon-button" aria-label="Open navigation" [attr.aria-expanded]="isSidebarOpen()"
+            (click)="toggleSidebar()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+        </button>
+
+        <div class="app-brand">
+            <div class="brand-title"> 
+                Daybook Chat <span class="brand-dot"></span>
+            </div>
+            <span class="brand-subtitle">AI SANCTUARY ACTIVE</span>
+        </div>
+
+        <button type="button" class="profile-button" aria-label="Profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3" />
+                <path d="M6.5 18c.5-3 2.5-4.5 5.5-4.5s5 1.5 5.5 4.5" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- Conversation header -->
+    <section class="conversation-header">
+        <div class="conversation-heading">
+            <h1>{{ title }}</h1>
+            <span>{{ messages.length ? 'Conversation active' : 'Ready to listen' }}</span>
+        </div>
+
+        <button type="button" class="icon-button header-action" aria-label="New conversation" title="New conversation"
+            (click)="onNewConversation()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+            </svg>
+        </button>
+    </section>
+
+    <!-- Scrollable conversation area -->
+    <section #messageContainer class="conversation-content" aria-label="Chat conversation" (scroll)="onMessageScroll()">
+        @if (messages.length === 0) {
+        @if (isLoadingConversation) {
+        <div class="conversation-loading" role="status">Loading conversation...</div>
+        } @else {
+        <app-chat-empty-state (promptSelected)="onSuggestedPrompt($event)" />
+        }
+        } @else {
+        <div class="message-list">
+            @for (message of messages; track message.id) {
+            <app-chat-message [message]="message" />
+            }
+
+        </div>
+        }
+    </section>
+
+    <!-- Composer -->
+    <footer class="workspace-footer">
+        <app-chat-message-composer [isGenerating]="isGenerating" (sendMessage)="onSendMessage($event)"
+            (stopGeneration)="onStopGeneration()" />
+
+        <p class="disclaimer">
+            AI can make mistakes. Verify important context.
+        </p>
+    </footer>
+
+    <app-bottom-navigation [fixed]="false"></app-bottom-navigation>
+</div>
