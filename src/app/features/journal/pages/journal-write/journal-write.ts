@@ -8,11 +8,16 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  EMPTY,
+  Subject,
   catchError,
+  concatMap,
   distinctUntilChanged,
+  finalize,
   map,
   of,
   switchMap,
+  tap,
 } from 'rxjs';
 
 import { PendingChangesComponent } from '../../../../core/guards/pending-changes.guard';
@@ -32,14 +37,21 @@ import { GoBackComponent } from '../../../../core/shared/components/go-back/go-b
 import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
 import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnalyseButton } from '../../../entry-analysis/components/analyse-button/analyse-button';
 import { EntryAnalysisComponent } from '../../../entry-analysis/components/entry-analyse/entry-analysis';
+import { DebounceService } from '../../../../core/services/debounce.service';
+import { IJournalPayload } from '../../interfaces/journal.interface';
 type JournalMode = 'create' | 'edit';
+
+interface AutosaveSnapshot {
+  title: string;
+  content: IJournalDocument;
+  revision: number;
+}
 
 @Component({
   selector: 'app-journal-write-page',
   standalone: true,
-  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, BottomNavigationComponent, AnalyseButton, EntryAnalysisComponent],
+  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, BottomNavigationComponent, EntryAnalysisComponent],
   templateUrl: './journal-write.html',
   styleUrl: './journal-write.scss',
 })
@@ -49,7 +61,10 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   private readonly _journalService = inject(JournalService);
   private readonly _draftService = inject(JournalDraftService);
   private readonly _destroyRef = inject(DestroyRef);
-  private readonly _location = inject(Location)
+  private readonly _location = inject(Location);
+  private readonly _debounceService = inject(DebounceService);
+  private readonly _autosaveSubject = new Subject<AutosaveSnapshot>();
+  private _revision = 0;
 
   @ViewChild(JournalEditorComponent)
   editorComponent?: JournalEditorComponent;
@@ -77,6 +92,54 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   journalMode: JournalMode = 'create';
 
   ngOnInit(): void {
+    this._debounceService
+      .debounce(this._autosaveSubject.asObservable(), 800)
+      .pipe(
+        concatMap((snapshot) => {
+          if (snapshot.revision !== this._revision || !snapshot.title.trim()) {
+            return EMPTY;
+          }
+
+          const payload: IJournalPayload = {
+            title: snapshot.title,
+            content: snapshot.content,
+            mood: this.journalMood,
+            tags: this.journalTags,
+          };
+          const journalId = this.journalId;
+          const save$ = journalId === null
+            ? this._journalService.create(payload)
+            : this._journalService.update(journalId, payload);
+
+          this.isSaving = true;
+          this.saveError = '';
+
+          return save$.pipe(
+            tap(({ data: journal }) => {
+              if (journalId === null) {
+                this.journalId = journal.id;
+                this.journalMode = 'edit';
+                this._draftService.clear();
+              }
+
+              if (snapshot.revision === this._revision) {
+                this.isDirty = false;
+                this.showUnsavedChangesModal = false;
+              }
+            }),
+            catchError(() => {
+              this.saveError = 'Unable to save your journal. Please try again.';
+              return EMPTY;
+            }),
+            finalize(() => {
+              this.isSaving = false;
+            }),
+          );
+        }),
+        takeUntilDestroyed(this._destroyRef),
+      )
+      .subscribe();
+
     this._draftService.draft$
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe((draftState) => {
@@ -189,8 +252,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   }
 
   hasContentChanged(text: string): boolean {
-    const originalText = extractJournalText(this.journalContent);
-    return JSON.stringify(originalText) === JSON.stringify(originalText);
+    return text !== extractJournalText(this.journalContent);
   }
 
   canDeactivate(): boolean {
@@ -219,6 +281,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   onTitleChange(): void {
     this.isDirty = true;
     this.persistDraft();
+    this.scheduleAutosave();
   }
 
   onTitleInput(event: Event): void {
@@ -229,14 +292,23 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     }
   }
 
-  onJournalContentChange(content: IJournalDocument): void {
-    if (JSON.stringify(content) === JSON.stringify(this.journalContent)) {
+  onJournalContentChange(content: IJournalDocument | null): void {
+    if (content === null || JSON.stringify(content) === JSON.stringify(this.journalContent)) {
       return;
     }
 
+    const previousText = extractJournalText(this.journalContent).trim();
+    const currentText = extractJournalText(content).trim();
     this.journalContent = content;
-    this.isDirty = true;
     this.persistDraft();
+
+    if (currentText === previousText) {
+      return;
+    }
+
+    this.isDirty = true;
+    this.pendingNavigationUrl = null;
+    this.scheduleAutosave();
   }
 
   toggleMenu(): void {
@@ -267,6 +339,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   discardChanges(): void {
     this.showUnsavedChangesModal = false;
     this.allowDeactivate = true;
+    this._revision += 1;
 
     if (this.journalId === null) {
       this._draftService.clear();
@@ -320,61 +393,26 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     }
   }
 
-  saveEntry(): void {
-    const title = (this.journalTitle ?? '').trim();
-    const content = this.journalContent;
-
-    if (this.isSaving || !title || content === null) {
-      return;
-    }
-
-    this.isSaving = true;
-    this.saveError = '';
-    this.pendingNavigationUrl = null;
-
-    const payload = {
-      title,
-      content,
-      mood: this.journalMood,
-      tags: this.journalTags,
-    };
-    const journalId = this.journalId;
-    const onSaveSuccess = () => {
-      this.isSaving = false;
-      if (journalId === null) {
-        this._draftService.clear();
-      }
-      this.isDirty = false;
-      this.showUnsavedChangesModal = false;
-
-      if (journalId) {
-        this._router.navigate(['/journal/list']);
-        return;
-      }
-
-      this._router.navigate(['/journal']);
-    };
-    const onSaveError = () => {
-      this.isSaving = false;
-      this.saveError = 'Unable to save your journal. Please try again.';
-    };
-
-    if (journalId === null) {
-      this._journalService.create(payload).subscribe({
-        next: onSaveSuccess,
-        error: onSaveError,
-      });
-    } else {
-      this._journalService.update(journalId, payload).subscribe({
-        next: onSaveSuccess,
-        error: onSaveError,
-      });
-    }
-  }
-
   private persistDraft(): void {
     if (this.journalId === null && this.journalContent !== null) {
       this._draftService.update(this.journalTitle, this.journalContent);
     }
+  }
+
+  retryAutosave(): void {
+    this.scheduleAutosave();
+  }
+
+  private scheduleAutosave(): void {
+    if (this.journalContent === null) {
+      return;
+    }
+
+    this._revision += 1;
+    this._autosaveSubject.next({
+      title: (this.journalTitle ?? '').trim(),
+      content: this.journalContent,
+      revision: this._revision,
+    });
   }
 }
