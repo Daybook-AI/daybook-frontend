@@ -82,6 +82,14 @@ export const routes: Routes = [
     },
 
     {
+        path: 'insights',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('../app/features/insights/pages/insights/insights')
+                .then(c => c.InsightsPageComponent)
+    },
+
+    {
         path: '',
         redirectTo: 'auth/login',
         pathMatch: 'full'
