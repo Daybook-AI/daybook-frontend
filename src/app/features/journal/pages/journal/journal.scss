@@ -1,6 +1,7 @@
 :host {
   display: block;
-  min-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
   background: #0f1115;
   color: #f4f1ea;
 }
@@ -24,8 +25,7 @@ button:disabled {
 }
 
 .journal-home {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100%;
   overflow-x: clip;
 }
 

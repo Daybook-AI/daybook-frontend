@@ -18,14 +18,12 @@ import {
   extractJournalText,
 } from '../../../../core/services/journal-draft.service';
 import { IJournalDocument } from '../../../../core/shared/interfaces/journal-document.interface';
-import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
 import { JournalService } from '../../../../core/services/journal.service';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
 import { RecentsJournalComponent } from '../../components/recents/recents';
 
 @Component({
   selector: 'app-journal',
-  imports: [CommonModule, FormsModule, RecentsJournalComponent, DaybookHeaderComponent, BottomNavigationComponent],
+  imports: [CommonModule, FormsModule, RecentsJournalComponent],
   templateUrl: './journal.html',
   styleUrl: './journal.scss',
 })

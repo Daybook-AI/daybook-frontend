@@ -6,11 +6,12 @@
     --daybook-muted: #898680;
     --daybook-accent: #f4bd4f;
 
-    display: block;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
     min-height: 0;
+    min-width: 0;
     overflow: hidden;
     color: var(--daybook-text);
     background: var(--daybook-bg);

@@ -47,6 +47,7 @@ export class ChatSidebarComponent {
   }
 
   @Output() closeSidebar = new EventEmitter<void>();
+  @Output() toggleSidebar = new EventEmitter<void>();
   @Output() createConversation = new EventEmitter<void>();
   @Output() selectConversation =
     new EventEmitter<IChatConversation>();

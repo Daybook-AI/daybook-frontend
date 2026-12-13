@@ -13,3 +13,14 @@ app-root {
     display: block;
     min-height: 100vh;
 }
+
+app-root .app-route-content > router-outlet {
+    display: contents;
+}
+
+app-root .app-route-content > router-outlet + * {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+}
