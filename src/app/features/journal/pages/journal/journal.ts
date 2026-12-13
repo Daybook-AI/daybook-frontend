@@ -135,15 +135,6 @@ export class JournalComponenet implements OnInit, OnDestroy {
       });
   }
 
-  useReflectionPrompt(): void {
-    this.journalTitle = 'Daily reflection';
-    this.journalContent = createJournalDocumentFromText(this.reflectionPrompt);
-    this.quickComposerText = this.reflectionPrompt;
-    this.isDirty = true;
-    this.persistDraft();
-    this.openEditor();
-  }
-
   scrollToRecentJournals(): void {
     this.recentComponent.hostElement.scrollIntoView({
       behavior: 'smooth',

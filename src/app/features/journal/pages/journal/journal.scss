@@ -33,6 +33,31 @@ button:disabled {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
+.coming-soon-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.coming-soon-content {
+  filter: blur(3px);
+  user-select: none;
+}
+
+.coming-soon-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(15 17 21 / 30%);
+  color: #e4c17b;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .ritual-card {
   position: relative;
   isolation: isolate;
