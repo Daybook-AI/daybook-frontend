@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0f1115;
+}
+
+.app-shell.authenticated {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+app-daybook-header {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.app-route-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+app-bottom-navigation {
+  display: block;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 768px) {
+  .app-shell.authenticated > app-bottom-navigation {
+    display: none;
+  }
+}

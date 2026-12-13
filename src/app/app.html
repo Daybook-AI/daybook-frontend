@@ -1,2 +1,15 @@
-<ngx-sonner-toaster/>
-<router-outlet></router-outlet>
+<div class="app-shell" [class.authenticated]="showAuthenticatedChrome()">
+  @if (showDefaultHeader()) {
+  <app-daybook-header></app-daybook-header>
+  }
+
+  <div class="app-route-content">
+    <router-outlet></router-outlet>
+  </div>
+
+  @if (showAuthenticatedChrome()) {
+  <app-bottom-navigation [fixed]="false"></app-bottom-navigation>
+  }
+</div>
+
+<ngx-sonner-toaster />

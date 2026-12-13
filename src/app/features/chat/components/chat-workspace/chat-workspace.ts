@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnChanges,
   Output,
@@ -10,30 +11,29 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
+
 import { IChatConversation, IChatMessage } from '../../interfaces/chat-message.interface';
+import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
 import { ChatEmptyStateComponent } from '../chat-empty-state/chat-empty-state';
 import { ChatMessageComponent } from '../chat-message/chat-message';
 import { ChatMessageComposerComponent } from '../chat-message-composer/chat-message-composer';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
 import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
-
 
 @Component({
   selector: 'app-chat-workspace',
   standalone: true,
   imports: [
+    DaybookHeaderComponent,
     ChatEmptyStateComponent,
     ChatMessageComponent,
     ChatMessageComposerComponent,
-    BottomNavigationComponent,
-    ChatSidebarComponent
-],
+    ChatSidebarComponent,
+  ],
   templateUrl: './chat-workspace.html',
   styleUrl: './chat-workspace.scss',
 })
 export class ChatWorkspaceComponent
   implements AfterViewChecked, OnChanges {
-  @Input() title = 'New Chat';
   @Input() messages: IChatMessage[] = [];
   @Input() isGenerating = false;
   @Input() isLoadingConversation = false;
@@ -59,12 +59,22 @@ export class ChatWorkspaceComponent
 
   private shouldScrollToBottom = true;
   private isNearBottom = true;
+  private readonly desktopMediaQuery = window.matchMedia('(min-width: 768px)');
 
+  readonly isDesktop = signal(this.desktopMediaQuery.matches);
   readonly isSidebarOpen = signal(false);
 
   constructor() {
-    if (window.matchMedia('(min-width: 768px)').matches) {
-      this.isSidebarOpen.set(true);
+    this.isSidebarOpen.set(this.isDesktop());
+  }
+
+  @HostListener('window:resize')
+  onViewportResize(): void {
+    const isDesktop = this.desktopMediaQuery.matches;
+
+    if (isDesktop !== this.isDesktop()) {
+      this.isDesktop.set(isDesktop);
+      this.isSidebarOpen.set(isDesktop);
     }
   }
 
@@ -147,6 +157,8 @@ export class ChatWorkspaceComponent
   }
 
   closeSidebar(): void {
-    this.isSidebarOpen.set(false);
+    if (!this.isDesktop()) {
+      this.isSidebarOpen.set(false);
+    }
   }
 }

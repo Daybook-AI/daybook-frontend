@@ -13,8 +13,6 @@ import {
   toArray,
 } from 'rxjs';
 
-import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
 import { PaginationComponent } from '../../../../core/shared/components/pagination/pagination';
 import { JournalService } from '../../../../core/services/journal.service';
 import {
@@ -47,8 +45,6 @@ interface IJournalListEntry extends IJournalViewEntry {
   imports: [
     CommonModule,
     FormsModule,
-    DaybookHeaderComponent,
-    BottomNavigationComponent,
     PaginationComponent,
     GoBackComponent,
     ConfirmBoxComponent,

@@ -34,7 +34,6 @@ import {
 import { IJournalDocument } from '../../../../core/shared/interfaces/journal-document.interface';
 import { UnsavedChangesModalComponent } from '../../../../core/shared/components/unsaved-changes-modal/unsaved-changes-modal.component';
 import { GoBackComponent } from '../../../../core/shared/components/go-back/go-back';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
 import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EntryAnalysisComponent } from '../../../entry-analysis/components/entry-analyse/entry-analysis';
@@ -51,7 +50,7 @@ interface AutosaveSnapshot {
 @Component({
   selector: 'app-journal-write-page',
   standalone: true,
-  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, BottomNavigationComponent, EntryAnalysisComponent],
+  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, EntryAnalysisComponent],
   templateUrl: './journal-write.html',
   styleUrl: './journal-write.scss',
 })

@@ -1,12 +1,53 @@
-<header class="relative flex items-center justify-between pt-5 pb-2">
+<header
+  class="relative mx-auto flex h-[58px] w-full max-w-7xl items-center gap-2 px-4 md:px-6">
+  @if (showSidebarToggle && !sidebarExpanded) {
+  <button type="button" (click)="sidebarToggle.emit()"
+    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#9A9DA5] transition-colors hover:bg-[#24252A] hover:text-[#D9A441]"
+    aria-label="Expand sidebar" aria-expanded="false" aria-controls="chat-sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-5 w-5"
+      aria-hidden="true">
+      <path d="M6 4h12v16H6z"></path>
+      <path d="M9 7h6M9 10h6M9 13h4"></path>
+    </svg>
+  </button>
+  } @else if (!showSidebarToggle) {
   <div class="flex items-center gap-2">
-    <span class="text-lg text-[#D9A441]" aria-hidden="true">◈</span>
-    <h1 class="text-lg font-semibold tracking-tight">Daybook</h1>
+    <span
+      class="grid h-[26px] w-[26px] place-items-center rounded-[7px] border border-[#2A2B30] bg-[#1B1C20] text-[#D9A441]"
+      aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round" class="h-[17px] w-[17px]">
+        <path d="M6 4h12v16H6z"></path>
+        <path d="M9 7h6M9 10h6M9 13h4"></path>
+      </svg>
+    </span>
+    <h1 class="text-lg font-semibold tracking-tight text-[#F1EEE8]">Daybook</h1>
     <span class="rounded bg-[#24252A] px-1.5 py-0.5 text-[9px] text-[#D9A441]">AI</span>
   </div>
+  } @else {
+  <span class="h-9 w-9 shrink-0" aria-hidden="true"></span>
+  }
+
+  <nav class="hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="Main navigation">
+    <a routerLink="/journal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+      ariaCurrentWhenActive="page"
+      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      JOURNAL
+    </a>
+    <a routerLink="/chat" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+      ariaCurrentWhenActive="page"
+      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      CHAT
+    </a>
+    <a routerLink="/insights" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+      ariaCurrentWhenActive="page"
+      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      INSIGHTS
+    </a>
+  </nav>
 
   <button type="button" (click)="toggleProfileMenu()"
-    class="flex h-9 w-9 items-center justify-center rounded-full bg-[#D9A441] text-[#171717]"
+    class="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9A441] text-[#171717]"
     aria-label="Open profile menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5">
       <circle cx="12" cy="8" r="3.5"></circle>
@@ -15,7 +56,7 @@
   </button>
 
   @if (isProfileMenuOpen) {
-  <div class="absolute right-0 top-16 z-40 rounded-xl border border-[#2A2E37] bg-[#1A1C22] p-2 shadow-xl">
+  <div class="absolute right-4 top-full z-40 rounded-xl border border-[#2A2E37] bg-[#1A1C22] p-2 shadow-xl">
     <button type="button" (click)="logout()" [disabled]="isLoggingOut"
       class="rounded-lg px-4 py-2 text-sm hover:bg-[#272A31]">
       {{ isLoggingOut ? 'Logging out...' : 'Log out' }}

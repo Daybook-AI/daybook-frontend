@@ -34,7 +34,6 @@ export class ChatPageComponent implements OnInit {
 
   readonly conversations = signal<IChatConversation[]>([]);
   readonly activeConversationId = signal<number | null>(null);
-  readonly conversationTitle = signal('New Chat');
   readonly messages = signal<IChatMessage[]>([]);
   readonly isGenerating = signal(false);
   readonly isLoadingConversation = signal(false);
@@ -185,9 +184,6 @@ export class ChatPageComponent implements OnInit {
             ),
           );
 
-          if (this.activeConversationId() === event.id) {
-            this.conversationTitle.set(conversation.title);
-          }
         },
         error: () => toast.error('Unable to rename this conversation.'),
       });
@@ -260,9 +256,6 @@ export class ChatPageComponent implements OnInit {
     const viewVersion = ++this._viewVersion;
     this._sendRequestId++;
     this.activeConversationId.set(conversationId);
-    this.conversationTitle.set(
-      this.conversations().find((item) => item.id === conversationId)?.title ?? 'New Chat',
-    );
     this.messages.set([]);
     this.isGenerating.set(false);
     this.isLoadingConversation.set(true);
@@ -304,7 +297,6 @@ export class ChatPageComponent implements OnInit {
     this._sendRequestId++;
     this.activeConversationId.set(null);
     this.messages.set([]);
-    this.conversationTitle.set('New Chat');
     this.isGenerating.set(false);
     this.isLoadingConversation.set(false);
   }
@@ -325,7 +317,6 @@ export class ChatPageComponent implements OnInit {
 
   private applyThreadResponse(response: IChatThreadResponse): void {
     this.activeConversationId.set(response.conversation.id);
-    this.conversationTitle.set(response.conversation.title || 'New Chat');
     this.messages.set(response.messages);
     this.upsertConversation(response.conversation);
   }
@@ -335,7 +326,6 @@ export class ChatPageComponent implements OnInit {
     optimisticMessageId: number,
   ): void {
     this.activeConversationId.set(response.conversation.id);
-    this.conversationTitle.set(response.conversation.title || 'New Chat');
     this.messages.update((items) => [
       ...items.filter((item) => item.id !== optimisticMessageId),
       ...response.messages,
