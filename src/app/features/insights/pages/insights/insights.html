@@ -1,27 +1,90 @@
 <main class="insights-page min-h-screen bg-[#0F1115] pb-24 text-[#F4F1EA]">
-  <div class="mx-auto w-full max-w-md px-5">
+  <div class="mx-auto w-full max-w-3xl px-5">
     <app-daybook-header></app-daybook-header>
 
     <section class="mb-5 mt-2">
       <p class="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#D9A441]">✦ Your patterns</p>
       <h1 class="insights-serif text-[27px] leading-tight tracking-tight">Insights</h1>
-      <p class="mt-2 text-xs text-[#9A9DA5]">A little perspective on your journaling journey.</p>
+      <p class="mt-2 text-xs text-[#9A9DA5]">
+        Patterns, progress, and changes discovered across your journal history.
+      </p>
     </section>
 
-    <section class="insights-coming-soon rounded-2xl border border-[#24272E] bg-[#191B20] p-5"
-      aria-label="Insights, coming soon">
-      <div class="insights-preview space-y-4" aria-hidden="true">
-        <div>
-          <div class="mb-3 h-3 w-2/5 rounded bg-[#353840]"></div>
-          <div class="h-24 rounded-xl border border-[#2A2E37] bg-[#14161A]"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="h-20 rounded-xl border border-[#2A2E37] bg-[#14161A]"></div>
-          <div class="h-20 rounded-xl border border-[#2A2E37] bg-[#14161A]"></div>
-        </div>
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <a routerLink="/insights/history" class="history-link">
+        Insight history
+        <span aria-hidden="true">→</span>
+      </a>
+
+      @if (meta) {
+        <span class="text-[10px] text-[#777B85]">
+          {{ meta.total }} active {{ meta.total === 1 ? 'insight' : 'insights' }}
+        </span>
+      }
+    </div>
+
+    @if (insights.length > 0) {
+      <div class="category-filter mb-4" aria-label="Filter insights by category">
+        <select
+          [(ngModel)]="selectedCategory"
+          (ngModelChange)="changeCategory($event)"
+          class="category-select"
+          aria-label="Insight category"
+        >
+          @for (option of categoryOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
       </div>
-      <div class="insights-overlay" role="status">Coming soon</div>
-    </section>
+    }
+
+    @if (isLoading) {
+      <section class="insight-loading" aria-live="polite" aria-label="Loading insights">
+        <div class="insight-spinner" aria-hidden="true"></div>
+        <p>Finding patterns in your journal...</p>
+      </section>
+    } @else if (errorMessage) {
+      <section class="insight-state" role="alert">
+        <h2>Insights could not be loaded</h2>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="insight-action" (click)="retry()">Try again</button>
+      </section>
+    } @else if (insights.length === 0) {
+      <section class="insight-state" aria-label="No active insights">
+        <div class="state-mark" aria-hidden="true">✦</div>
+        <h2>No active insights yet</h2>
+        <p>
+          Your patterns will appear after enough journal entries are analyzed over time.
+        </p>
+        <a routerLink="/journal" class="insight-action">Return to journal</a>
+      </section>
+    } @else {
+      <section class="insight-grid" aria-label="Active insights">
+        @for (insight of insights; track insight.id) {
+          <app-insight-card [insight]="insight"></app-insight-card>
+        }
+      </section>
+
+      @if (meta && meta.totalPages > 1) {
+        <nav class="insight-pagination" aria-label="Insight pagination">
+          <button
+            type="button"
+            [disabled]="!meta.hasPreviousPage"
+            (click)="changePage(currentPage - 1)"
+          >
+            Previous
+          </button>
+          <span>Page {{ meta.page }} of {{ meta.totalPages }}</span>
+          <button
+            type="button"
+            [disabled]="!meta.hasNextPage"
+            (click)="changePage(currentPage + 1)"
+          >
+            Next
+          </button>
+        </nav>
+      }
+    }
   </div>
 
   <app-bottom-navigation></app-bottom-navigation>

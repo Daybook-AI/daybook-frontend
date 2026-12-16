@@ -1,0 +1,111 @@
+<main class="insight-detail-page min-h-screen bg-[#0F1115] pb-24 text-[#F4F1EA]">
+  <div class="mx-auto w-full max-w-3xl px-5">
+    <app-daybook-header></app-daybook-header>
+
+    <a routerLink="/insights" class="back-link">← Back to insights</a>
+
+    @if (isLoading) {
+      <section class="detail-state" aria-live="polite">
+        <div class="detail-spinner" aria-hidden="true"></div>
+        <p>Loading insight...</p>
+      </section>
+    } @else if (errorMessage) {
+      <section class="detail-state" role="alert">
+        <h1>Insight unavailable</h1>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="detail-action" (click)="retry()">Try again</button>
+      </section>
+    } @else if (insight) {
+      <article>
+        <header class="detail-header">
+          <div class="detail-tags">
+            <span>{{ formatCategory(insight.category) }}</span>
+            <span [class.resolved]="insight.status === 'RESOLVED'">
+              {{ insight.status === 'ACTIVE' ? 'Active' : 'Resolved' }}
+            </span>
+          </div>
+          <h1>{{ insight.title }}</h1>
+          <p class="detail-description">{{ insight.description }}</p>
+          <dl class="detail-meta">
+            <div>
+              <dt>Observed</dt>
+              <dd>{{ insight.firstObservedAt | date: 'MMM d, y' }}</dd>
+            </div>
+            <div>
+              <dt>Updated</dt>
+              <dd>{{ insight.updatedAt | date: 'MMM d, y' }}</dd>
+            </div>
+            @if (insight.resolvedAt) {
+              <div>
+                <dt>Resolved</dt>
+                <dd>{{ insight.resolvedAt | date: 'MMM d, y' }}</dd>
+              </div>
+            }
+          </dl>
+        </header>
+
+        <section class="evidence-section" aria-labelledby="evidence-heading">
+          <div class="evidence-heading-row">
+            <div>
+              <p class="section-label">Supporting context</p>
+              <h2 id="evidence-heading">Journal evidence</h2>
+            </div>
+            @if (evidenceMeta) {
+              <span>{{ evidenceMeta.total }} entries</span>
+            }
+          </div>
+
+          @if (isEvidenceLoading) {
+            <p class="evidence-loading">Loading evidence...</p>
+          } @else if (evidence.length === 0) {
+            <p class="evidence-empty">No supporting journal entries are currently available.</p>
+          } @else {
+            <div class="evidence-list">
+              @for (item of evidence; track item.evidenceId) {
+                <a
+                  [routerLink]="['/journal', item.journalId]"
+                  class="evidence-card"
+                  [attr.aria-label]="'Open supporting journal: ' + item.title"
+                >
+                  <div>
+                    <h3>{{ item.title }}</h3>
+                    @if (item.excerpt) {
+                      <p>{{ item.excerpt }}</p>
+                    } @else {
+                      <p class="evidence-no-excerpt">Journal excerpt unavailable.</p>
+                    }
+                  </div>
+                  <time [attr.datetime]="item.journalCreatedAt">
+                    {{ item.journalCreatedAt | date: 'MMM d, y' }}
+                  </time>
+                </a>
+              }
+            </div>
+
+            @if (evidenceMeta && evidenceMeta.totalPages > 1) {
+              <nav class="evidence-pagination" aria-label="Evidence pagination">
+                <button
+                  type="button"
+                  [disabled]="!evidenceMeta.hasPreviousPage"
+                  (click)="loadEvidencePage(insight.id, evidencePage - 1)"
+                >
+                  Previous
+                </button>
+                <span>Page {{ evidenceMeta.page }} of {{ evidenceMeta.totalPages }}</span>
+                <button
+                  type="button"
+                  [disabled]="!evidenceMeta.hasNextPage"
+                  (click)="loadEvidencePage(insight.id, evidencePage + 1)"
+                >
+                  Next
+                </button>
+              </nav>
+            }
+          }
+        </section>
+      </article>
+    }
+  </div>
+
+  <app-bottom-navigation></app-bottom-navigation>
+</main>

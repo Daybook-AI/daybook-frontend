@@ -84,9 +84,26 @@ export const routes: Routes = [
     {
         path: 'insights',
         canActivate: [authGuard],
-        loadComponent: () =>
-            import('../app/features/insights/pages/insights/insights')
-                .then(c => c.InsightsPageComponent)
+        children: [
+            {
+                path: '',
+                loadComponent: () =>
+                    import('../app/features/insights/pages/insights/insights')
+                        .then(c => c.InsightsPageComponent)
+            },
+            {
+                path: 'history',
+                loadComponent: () =>
+                    import('../app/features/insights/pages/insight-history/insight-history')
+                        .then(c => c.InsightHistoryComponent)
+            },
+            {
+                path: ':id',
+                loadComponent: () =>
+                    import('../app/features/insights/pages/insight-detail/insight-detail')
+                        .then(c => c.InsightDetailComponent)
+            }
+        ]
     },
 
     {

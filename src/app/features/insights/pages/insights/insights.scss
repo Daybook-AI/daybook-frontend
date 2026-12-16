@@ -15,26 +15,127 @@
   font-family: Georgia, 'Times New Roman', serif;
 }
 
-.insights-coming-soon {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+.history-link {
+  color: #d9a441;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.insights-preview {
-  filter: blur(4px);
+.history-link span {
+  margin-left: 0.25rem;
 }
 
-.insights-overlay {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
+.category-select {
+  width: 100%;
+  border: 1px solid #2a2e37;
+  border-radius: 999px;
+  background: #191b20;
+  color: #f4f1ea;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.category-select:focus {
+  border-color: #d9a441;
+}
+
+.insight-loading,
+.insight-state {
   display: grid;
+  min-height: 18rem;
   place-items: center;
-  background: rgb(15 17 21 / 30%);
-  color: #e4c17b;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  align-content: center;
+  gap: 0.75rem;
+  border: 1px solid #24272e;
+  border-radius: 1rem;
+  background: #191b20;
+  text-align: center;
+  padding: 2rem 1.25rem;
+}
+
+.insight-loading p,
+.insight-state p {
+  margin: 0;
+  color: #9a9da5;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.insight-spinner {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid #2a2e37;
+  border-top-color: #d9a441;
+  border-radius: 50%;
+  animation: insight-spin 800ms linear infinite;
+}
+
+@keyframes insight-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.insight-state h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+}
+
+.state-mark {
+  color: #d9a441;
+  font-size: 1.5rem;
+}
+
+.insight-action {
+  border: 1px solid #d9a441;
+  border-radius: 999px;
+  background: transparent;
+  color: #d9a441;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.insight-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  color: #9a9da5;
+  font-size: 0.6875rem;
+}
+
+.insight-pagination button {
+  border: 1px solid #2a2e37;
+  border-radius: 999px;
+  background: #191b20;
+  color: #f4f1ea;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.6875rem;
+}
+
+.insight-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+@media (min-width: 720px) {
+  .category-select {
+    max-width: 16rem;
+  }
+
+  .insight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
