@@ -1,0 +1,26 @@
+<article class="insight-card">
+  <a
+    [routerLink]="['/insights', insight().id]"
+    class="insight-card-link"
+    [attr.aria-label]="'Open insight: ' + insight().title"
+  >
+    <div class="insight-card-topline">
+      <span class="insight-category">{{ insight().category.replaceAll('_', ' ') }}</span>
+      @if (insight().status === 'RESOLVED') {
+        <span class="insight-status resolved">Resolved</span>
+      } @else {
+        <span class="insight-status active">Active</span>
+      }
+    </div>
+
+    <h2>{{ insight().title }}</h2>
+    <p class="insight-description">{{ insight().description }}</p>
+
+    <div class="insight-card-footer">
+      <span>{{ insight().evidenceCount }} evidence {{ insight().evidenceCount === 1 ? 'entry' : 'entries' }}</span>
+      <time [attr.datetime]="insight().updatedAt">
+        Updated {{ insight().updatedAt | date: 'MMM d, y' }}
+      </time>
+    </div>
+  </a>
+</article>

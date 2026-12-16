@@ -1,0 +1,84 @@
+<main class="history-page min-h-screen bg-[#0F1115] pb-24 text-[#F4F1EA]">
+  <div class="mx-auto w-full max-w-3xl px-5">
+    <app-daybook-header></app-daybook-header>
+
+    <section class="history-heading">
+      <a routerLink="/insights" class="back-link">← Back to active insights</a>
+      <p class="section-kicker">✦ Your evolution</p>
+      <h1>Insight History</h1>
+      <p>Revisit insights that have changed or been resolved over time.</p>
+    </section>
+
+    @if (!isLoading && !errorMessage) {
+      <div class="history-filters">
+        <select
+          [(ngModel)]="selectedStatus"
+          (ngModelChange)="changeStatus($event)"
+          aria-label="Insight status"
+        >
+          <option [ngValue]="'RESOLVED'">Resolved</option>
+          <option [ngValue]="'ACTIVE'">Active</option>
+        </select>
+
+        @if (insights.length > 0) {
+          <select
+            [(ngModel)]="selectedCategory"
+            (ngModelChange)="changeCategory($event)"
+            aria-label="Insight category"
+          >
+            @for (option of categoryOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        }
+      </div>
+    }
+
+    @if (isLoading) {
+      <section class="history-state" aria-live="polite">
+        <div class="history-spinner" aria-hidden="true"></div>
+        <p>Loading insight history...</p>
+      </section>
+    } @else if (errorMessage) {
+      <section class="history-state" role="alert">
+        <h2>History unavailable</h2>
+        <p>{{ errorMessage }}</p>
+        <button type="button" (click)="retry()">Try again</button>
+      </section>
+    } @else if (insights.length === 0) {
+      <section class="history-state">
+        <div class="state-mark" aria-hidden="true">✦</div>
+        <h2>No matching historical insights</h2>
+        <p>Insights matching this status and category will appear here.</p>
+      </section>
+    } @else {
+      <section class="history-grid" aria-label="Historical insights">
+        @for (insight of insights; track insight.id) {
+          <app-insight-card [insight]="insight"></app-insight-card>
+        }
+      </section>
+
+      @if (meta && meta.totalPages > 1) {
+        <nav class="history-pagination" aria-label="Insight history pagination">
+          <button
+            type="button"
+            [disabled]="!meta.hasPreviousPage"
+            (click)="changePage(currentPage - 1)"
+          >
+            Previous
+          </button>
+          <span>Page {{ meta.page }} of {{ meta.totalPages }}</span>
+          <button
+            type="button"
+            [disabled]="!meta.hasNextPage"
+            (click)="changePage(currentPage + 1)"
+          >
+            Next
+          </button>
+        </nav>
+      }
+    }
+  </div>
+
+  <app-bottom-navigation></app-bottom-navigation>
+</main>
