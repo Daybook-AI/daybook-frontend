@@ -1,4 +1,5 @@
-<article class="message" [class.message-user]="!isAssistant" [class.message-assistant]="isAssistant">
+<article class="message" [class.message-user]="!isAssistant" [class.message-assistant]="isAssistant"
+    [class.message-streaming]="isStreaming">
     @if (isAssistant) {
     <div class="message-meta assistant-meta">
         <span class="assistant-mark" aria-hidden="true">
@@ -11,10 +12,25 @@
         <time>{{ formattedTime }}</time>
     </div>
 
-    <div class="message-bubble assistant-bubble">
+    <div class="message-bubble assistant-bubble" [attr.aria-busy]="isStreaming">
+        @if (isStreaming && !hasContent) {
+        <div class="streaming-thinking" role="status" aria-live="polite">
+            <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Reflecting...</span>
+        </div>
+        } @else if (isStreaming) {
+        <div class="message-markdown streaming-markdown">
+            @if (committedMarkdownHtml) {
+            <div class="committed-blocks" [innerHTML]="committedMarkdownHtml"></div>
+            }
+            <div class="streaming-tail" [innerHTML]="activeTailHtml"></div>
+        </div>
+        } @else {
         <div class="message-markdown" [innerHTML]="renderedContent"></div>
+        }
     </div>
 
+    @if (!isStreaming) {
     <div class="message-actions">
         <button type="button" class="message-action" (click)="copyMessage()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -32,6 +48,7 @@
             Re-think
         </button>
     </div>
+    }
     } @else {
     <div class="user-message-content">
         <div class="message-meta user-meta">
@@ -44,12 +61,7 @@
         </div>
 
         <time class="user-time">{{ formattedTime }}</time>
-        @if (message.status === 'sending') {
-        <span class="user-message-status thinking-status" role="status">
-            <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>Daybook AI is thinking...</span>
-        </span>
-        } @else if (message.status === 'error') {
+        @if (message.status === 'error') {
         <span class="user-message-status message-error">Not sent. Please try again.</span>
         } @else if (message.status === 'stopped') {
         <span class="user-message-status">Stopped waiting for a response.</span>

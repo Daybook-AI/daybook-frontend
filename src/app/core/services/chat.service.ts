@@ -1,13 +1,16 @@
 import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, NgZone } from "@angular/core";
 import { Observable } from "rxjs";
 import { AppConstants } from "../constants/app.constants";
-import { IChatConversation, IChatThreadResponse } from "../../features/chat/interfaces/chat-message.interface";
+import { AuthService } from "./auth.service";
+import { IChatConversation, IChatStreamEvent, IChatThreadResponse } from "../../features/chat/interfaces/chat-message.interface";
 import { IApiResponse } from "../../features/auth/interfaces/auth.interface";
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
     private readonly _httpClient = inject(HttpClient);
+    private readonly _authService = inject(AuthService);
+    private readonly _ngZone = inject(NgZone);
     private readonly _apiUrl = `${AppConstants.domain}/chat`;
 
     getConversations(): Observable<IApiResponse<IChatConversation[]>> {
@@ -22,11 +25,129 @@ export class ChatService {
         return this._httpClient.post<IApiResponse<IChatThreadResponse>>(`${this._apiUrl}/message`, { content, conversationId });
     }
 
+    sendMessageStream(
+        content: string,
+        conversationId: number | null = null,
+    ): Observable<IChatStreamEvent> {
+        return new Observable<IChatStreamEvent>((subscriber) => {
+            const abortController = new AbortController();
+
+            const execute = async () => {
+                const openStream = () =>
+                    fetch(`${this._apiUrl}/message/stream`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content, conversationId }),
+                        signal: abortController.signal,
+                    });
+
+                let response = await openStream();
+
+                if (response.status === 401) {
+                    const refreshRes = await fetch(`${AppConstants.domain}/auth/refresh`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        signal: abortController.signal,
+                    });
+                    if (!refreshRes.ok) {
+                        this._authService.clearSession();
+                        throw new Error('Your session has expired. Please sign in again.');
+                    }
+                    response = await openStream();
+                }
+
+                if (!response.ok || !response.body) {
+                    let message = 'Unable to send your message right now.';
+                    try {
+                        const errBody = await response.json();
+                        if (typeof errBody?.message === 'string') {
+                            message = errBody.message;
+                        }
+                    } catch {
+                        // Ignore non-JSON error body
+                    }
+                    throw new Error(message);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+
+                    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+                    let boundary = buffer.indexOf('\n\n');
+                    while (boundary !== -1) {
+                        const rawEvent = buffer.slice(0, boundary);
+                        buffer = buffer.slice(boundary + 2);
+                        boundary = buffer.indexOf('\n\n');
+
+                        const parsed = this._parseSseBlock(rawEvent);
+                        if (parsed) {
+                            this._ngZone.run(() => subscriber.next(parsed));
+                        }
+                    }
+                }
+
+                if (buffer.trim()) {
+                    const parsed = this._parseSseBlock(buffer);
+                    if (parsed) {
+                        this._ngZone.run(() => subscriber.next(parsed));
+                    }
+                }
+
+                this._ngZone.run(() => subscriber.complete());
+            };
+
+            execute().catch((error: unknown) => {
+                if (abortController.signal.aborted) {
+                    this._ngZone.run(() => subscriber.complete());
+                    return;
+                }
+                this._ngZone.run(() => subscriber.error(error));
+            });
+
+            return () => {
+                abortController.abort();
+            };
+        });
+    }
+
     renameConversation(id: number, title: string): Observable<IApiResponse<IChatConversation>> {
         return this._httpClient.patch<IApiResponse<IChatConversation>>(`${this._apiUrl}/conversations/${id}`, { title });
     }
 
     deleteConversation(id: number): Observable<IApiResponse<{ success: boolean }>> {
         return this._httpClient.delete<IApiResponse<{ success: boolean }>>(`${this._apiUrl}/conversations/${id}`);
+    }
+
+    private _parseSseBlock(rawBlock: string): IChatStreamEvent | null {
+        let eventName = 'message';
+        const dataLines: string[] = [];
+
+        for (const line of rawBlock.split('\n')) {
+            if (line.startsWith('event:')) {
+                eventName = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+                dataLines.push(line.slice(5).trim());
+            }
+        }
+
+        if (dataLines.length === 0) {
+            return null;
+        }
+
+        try {
+            const data = JSON.parse(dataLines.join('\n'));
+            return { event: eventName, data } as IChatStreamEvent;
+        } catch {
+            return null;
+        }
     }
 }

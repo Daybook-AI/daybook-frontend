@@ -33,6 +33,13 @@
 
         <!-- Composer -->
         <footer class="workspace-footer">
+            @if (isGenerating) {
+            <div class="streaming-status-bar" role="status" aria-live="polite">
+                <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>Daybook AI is responding...</span>
+            </div>
+            }
+
             <app-chat-message-composer [isGenerating]="isGenerating" (sendMessage)="onSendMessage($event)"
                 (stopGeneration)="onStopGeneration()" />
 

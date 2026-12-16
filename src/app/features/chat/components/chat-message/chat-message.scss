@@ -302,3 +302,48 @@
         }
     }
 }
+
+
+.streaming-thinking {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--daybook-muted, #9a9da5);
+    animation: tokenFadeIn 160ms ease-out;
+}
+
+.streaming-markdown {
+    position: relative;
+}
+
+.streaming-tail {
+    display: inline;
+    animation: tokenFadeIn 140ms ease-out;
+
+    > :last-child {
+        display: inline;
+    }
+}
+
+.message-actions {
+    animation: tokenFadeIn 180ms ease-out;
+}
+
+@keyframes tokenFadeIn {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .streaming-thinking,
+    .streaming-tail,
+    .message-actions,
+    .thinking-dots i {
+        animation: none;
+    }
+}
