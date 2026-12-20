@@ -5,8 +5,42 @@ export interface IChatMessage {
     role: ChatRole;
     content: string;
     createdAt: Date | string;
-    status?: 'sending' | 'sent' | 'error' | 'stopped';
+    status?: 'sending' | 'streaming' | 'sent' | 'error' | 'stopped';
 }
+
+export type IChatStreamEvent =
+    | {
+        event: 'meta';
+        data: {
+            conversation: IChatConversation;
+            userMessage: IChatMessage;
+        };
+    }
+    | {
+        event: 'delta';
+        data: {
+            text: string;
+        };
+    }
+    | {
+        event: 'title';
+        data: {
+            conversation: IChatConversation;
+        };
+    }
+    | {
+        event: 'done';
+        data: {
+            conversation: IChatConversation;
+            assistantMessage: IChatMessage;
+        };
+    }
+    | {
+        event: 'error';
+        data: {
+            message: string;
+        };
+    };
 
 export interface IChatConversation {
     id: number;

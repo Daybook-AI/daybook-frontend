@@ -17,6 +17,14 @@ export class ChatMessageComponent {
     return this.message.role === 'ASSISTANT';
   }
 
+  get isStreaming(): boolean {
+    return this.message.status === 'streaming';
+  }
+
+  get hasContent(): boolean {
+    return this.message.content.trim().length > 0;
+  }
+
   get formattedTime(): string {
     return new Intl.DateTimeFormat('en', {
       hour: 'numeric',
@@ -25,8 +33,39 @@ export class ChatMessageComponent {
     }).format(new Date(this.message.createdAt));
   }
 
+  get committedMarkdownHtml(): string {
+    if (!this.isStreaming) {
+      return this.renderMarkdown(this.message.content);
+    }
+
+    const splitIndex = this.message.content.lastIndexOf('\n\n');
+    if (splitIndex <= 0) {
+      return '';
+    }
+
+    return this.renderMarkdown(this.message.content.slice(0, splitIndex));
+  }
+
+  get activeTailHtml(): string {
+    if (!this.isStreaming) {
+      return '';
+    }
+
+    const splitIndex = this.message.content.lastIndexOf('\n\n');
+    const tail =
+      splitIndex <= 0
+        ? this.message.content
+        : this.message.content.slice(splitIndex + 2);
+
+    return this.renderMarkdown(tail);
+  }
+
   get renderedContent(): string {
-    return marked.parse(this.message.content, {
+    return this.renderMarkdown(this.message.content);
+  }
+
+  private renderMarkdown(markdown: string): string {
+    return marked.parse(markdown, {
       async: false,
       breaks: true,
       gfm: true,

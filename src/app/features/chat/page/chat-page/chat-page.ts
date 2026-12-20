@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { toast } from 'ngx-sonner';
 
 import { ChatService } from '../../../../core/services/chat.service';
@@ -44,6 +44,10 @@ export class ChatPageComponent implements OnInit {
   private _viewVersion = 0;
   private _sendRequestId = 0;
   private _optimisticMessageId = -1;
+  private _activeStreamSub: Subscription | null = null;
+  private _streamBuffer = '';
+  private _streamRafId: number | null = null;
+  private _activeAssistantPlaceholderId: number | null = null;
 
   ngOnInit(): void {
     this.loadConversations();
@@ -80,51 +84,132 @@ export class ChatPageComponent implements OnInit {
       return;
     }
 
+    this.cancelStreamTimers();
     const conversationId = this.activeConversationId();
     const viewVersion = this._viewVersion;
     const requestId = ++this._sendRequestId;
-    const optimisticId = this._optimisticMessageId--;
-    const optimisticMessage: IChatMessage = {
-      id: optimisticId,
+    const optimisticUserId = this._optimisticMessageId--;
+    const optimisticAssistantId = this._optimisticMessageId--;
+    this._activeAssistantPlaceholderId = optimisticAssistantId;
+
+    const optimisticUserMessage: IChatMessage = {
+      id: optimisticUserId,
       role: 'USER',
       content: text,
       createdAt: new Date(),
       status: 'sending',
     };
 
-    this.messages.update((items) => [...items, optimisticMessage]);
+    const optimisticAssistantMessage: IChatMessage = {
+      id: optimisticAssistantId,
+      role: 'ASSISTANT',
+      content: '',
+      createdAt: new Date(),
+      status: 'streaming',
+    };
+
+    this.messages.update((items) => [
+      ...items,
+      optimisticUserMessage,
+      optimisticAssistantMessage,
+    ]);
     this.isGenerating.set(true);
 
-    this._chatService.sendMessage(text, conversationId)
+    let currentUserMessageId = optimisticUserId;
+
+    this._activeStreamSub = this._chatService
+      .sendMessageStream(text, conversationId)
       .pipe(
         takeUntilDestroyed(this._destroyRef),
         finalize(() => {
           if (requestId === this._sendRequestId) {
+            this.flushStreamBuffer(true);
             this.isGenerating.set(false);
+            this._activeStreamSub = null;
+            this._activeAssistantPlaceholderId = null;
           }
         }),
       )
       .subscribe({
-        next: (response) => {
-          if (response.status !== 'success') {
-            this.markMessageFailed(optimisticId, viewVersion);
-            toast.error(response.message || 'Unable to send your message.');
-            return;
-          }
-
-          const thread = this.normalizeThread(response.data);
-          this.upsertConversation(thread.conversation);
-
+        next: (event) => {
           if (viewVersion !== this._viewVersion || requestId !== this._sendRequestId) {
             return;
           }
 
-          this.applySendResponse(thread, optimisticId);
-          this.updateConversationUrl(thread.conversation.id);
+          if (event.event === 'meta') {
+            const conv = {
+              ...event.data.conversation,
+              updatedAt: new Date(event.data.conversation.updatedAt),
+            };
+            const persistedUser: IChatMessage = {
+              ...event.data.userMessage,
+              createdAt: new Date(event.data.userMessage.createdAt),
+              status: 'sent',
+            };
+            currentUserMessageId = persistedUser.id;
+            this.activeConversationId.set(conv.id);
+            this.upsertConversation(conv);
+            this.messages.update((items) =>
+              items.map((item) => (item.id === optimisticUserId ? persistedUser : item)),
+            );
+            this.updateConversationUrl(conv.id);
+            return;
+          }
+
+          if (event.event === 'delta') {
+            this._streamBuffer += event.data.text;
+            this.scheduleStreamFlush(optimisticAssistantId, viewVersion, requestId);
+            return;
+          }
+
+          if (event.event === 'title') {
+            const conv = {
+              ...event.data.conversation,
+              updatedAt: new Date(event.data.conversation.updatedAt),
+            };
+            this.upsertConversation(conv);
+            return;
+          }
+
+          if (event.event === 'done') {
+            this.flushStreamBuffer(true);
+            const conv = {
+              ...event.data.conversation,
+              updatedAt: new Date(event.data.conversation.updatedAt),
+            };
+            const persistedAssistant: IChatMessage = {
+              ...event.data.assistantMessage,
+              createdAt: new Date(event.data.assistantMessage.createdAt),
+              status: 'sent',
+            };
+            this.upsertConversation(conv);
+            this.messages.update((items) =>
+              items.map((item) =>
+                item.id === optimisticAssistantId ? persistedAssistant : item,
+              ),
+            );
+            return;
+          }
+
+          if (event.event === 'error') {
+            this.cancelStreamTimers();
+            this.removeEmptyPlaceholder(optimisticAssistantId);
+            this.markMessageFailed(currentUserMessageId, viewVersion);
+            toast.error(event.data.message || 'Unable to send your message.');
+          }
         },
-        error: () => {
-          this.markMessageFailed(optimisticId, viewVersion);
-          toast.error('Unable to send your message. Please try again.');
+        error: (err: unknown) => {
+          if (viewVersion !== this._viewVersion || requestId !== this._sendRequestId) {
+            return;
+          }
+          this.cancelStreamTimers();
+          this.removeEmptyPlaceholder(optimisticAssistantId);
+          this.markMessageFailed(currentUserMessageId, viewVersion);
+          const msg =
+            err instanceof Error && err.message
+              ? err.message
+              : 'Unable to send your message. Please try again.';
+          toast.error(msg);
         },
       });
   }
@@ -135,11 +220,26 @@ export class ChatPageComponent implements OnInit {
 
   onStopGeneration(): void {
     this._sendRequestId++;
+    this._activeStreamSub?.unsubscribe();
+    this._activeStreamSub = null;
+    this.flushStreamBuffer(true);
+
     this.messages.update((items) =>
-      items.map((item) =>
-        item.status === 'sending' ? { ...item, status: 'stopped' } : item,
-      ),
+      items
+        .map((item) => {
+          if (item.status === 'streaming') {
+            return item.content.trim()
+              ? { ...item, status: 'stopped' as const }
+              : null;
+          }
+          if (item.status === 'sending') {
+            return { ...item, status: 'stopped' as const };
+          }
+          return item;
+        })
+        .filter((item): item is IChatMessage => item !== null),
     );
+    this._activeAssistantPlaceholderId = null;
     this.isGenerating.set(false);
   }
 
@@ -295,10 +395,70 @@ export class ChatPageComponent implements OnInit {
   private resetConversation(): void {
     this._viewVersion++;
     this._sendRequestId++;
+    this._activeStreamSub?.unsubscribe();
+    this._activeStreamSub = null;
+    this.cancelStreamTimers();
+    this._activeAssistantPlaceholderId = null;
     this.activeConversationId.set(null);
     this.messages.set([]);
     this.isGenerating.set(false);
     this.isLoadingConversation.set(false);
+  }
+
+  private scheduleStreamFlush(
+    placeholderId: number,
+    viewVersion: number,
+    requestId: number,
+  ): void {
+    if (this._streamRafId !== null) {
+      return;
+    }
+
+    this._streamRafId = requestAnimationFrame(() => {
+      this._streamRafId = null;
+      if (viewVersion !== this._viewVersion || requestId !== this._sendRequestId) {
+        return;
+      }
+      this.flushStreamBuffer(false, placeholderId);
+      if (this._streamBuffer.length > 0) {
+        this.scheduleStreamFlush(placeholderId, viewVersion, requestId);
+      }
+    });
+  }
+
+  private flushStreamBuffer(flushAll: boolean, targetPlaceholderId?: number): void {
+    const placeholderId = targetPlaceholderId ?? this._activeAssistantPlaceholderId;
+    if (!this._streamBuffer || placeholderId === null) {
+      return;
+    }
+
+    const sliceSize = flushAll
+      ? this._streamBuffer.length
+      : Math.max(4, Math.ceil(this._streamBuffer.length / 4));
+    const chunk = this._streamBuffer.slice(0, sliceSize);
+    this._streamBuffer = this._streamBuffer.slice(sliceSize);
+
+    this.messages.update((items) =>
+      items.map((item) =>
+        item.id === placeholderId
+          ? { ...item, content: item.content + chunk }
+          : item,
+      ),
+    );
+  }
+
+  private cancelStreamTimers(): void {
+    if (this._streamRafId !== null) {
+      cancelAnimationFrame(this._streamRafId);
+      this._streamRafId = null;
+    }
+    this._streamBuffer = '';
+  }
+
+  private removeEmptyPlaceholder(placeholderId: number): void {
+    this.messages.update((items) =>
+      items.filter((item) => !(item.id === placeholderId && !item.content.trim())),
+    );
   }
 
   private normalizeThread(response: IChatThreadResponse): IChatThreadResponse {

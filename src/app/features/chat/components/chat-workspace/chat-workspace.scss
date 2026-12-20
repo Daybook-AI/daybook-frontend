@@ -156,6 +156,22 @@
     background: var(--chat-bg);
 }
 
+.streaming-status-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #2a2e37;
+    background: #171a21;
+    color: var(--chat-muted);
+    font-size: 11px;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
 .disclaimer {
     margin: 8px 0 0;
     text-align: center;
