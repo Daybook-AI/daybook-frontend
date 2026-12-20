@@ -2,15 +2,33 @@
     <div class="mb-4 flex items-center justify-between">
         <div class="flex items-center gap-2">
             <h3 class="journal-serif text-lg">Recently captured</h3>
-            <span class="rounded-full bg-[#27292E] px-2 py-1 text-[8px] text-[#9A9DA5]">{{ entries.length }}
-                entries</span>
+            @if (!isLoading && !loadError) {
+              <span class="rounded-full bg-[#27292E] px-2 py-1 text-[8px] text-[#9A9DA5]">{{ entries.length }} entries</span>
+            }
         </div>
         <button type="button" (click)="viewAllEntries()" class="text-[10px] font-semibold text-[#D9A441]">View all
             →</button>
     </div>
 
     @if (isLoading) {
-    <p class="py-6 text-center text-xs text-[#9A9DA5]">Loading entries...</p>
+    <div class="recent-skeletons" role="status" aria-label="Loading recent entries">
+        <span class="sr-only">Loading entries...</span>
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+            <div class="recent-skeleton" aria-hidden="true">
+                <div class="recent-skeleton-meta">
+                    <span class="loading-shimmer"></span><span class="loading-shimmer"></span>
+                </div>
+                <div class="loading-shimmer recent-skeleton-line"></div>
+                <div class="loading-shimmer recent-skeleton-line short"></div>
+                <div class="loading-shimmer recent-skeleton-footer"></div>
+            </div>
+        }
+    </div>
+    } @else if (loadError) {
+    <div class="rounded-xl border border-dashed border-[#2A2E37] px-4 py-7 text-center text-xs" role="alert">
+        <p class="text-[#9A9DA5]">Unable to load recent entries.</p>
+        <button type="button" (click)="loadEntries()" class="mt-3 font-semibold text-[#D9A441]">Try again</button>
+    </div>
     } @else if (entries.length === 0) {
     <div class="rounded-xl border border-dashed border-[#2A2E37] px-4 py-7 text-center">
         <p class="text-sm">Your story starts here.</p>

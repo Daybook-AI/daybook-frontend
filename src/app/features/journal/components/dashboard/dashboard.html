@@ -1,0 +1,218 @@
+<section class="dashboard" aria-label="Your journaling analytics">
+  <header class="section-header">
+    <div>
+      <h2>Your journaling patterns</h2>
+      <p>Explore how your reflections change over time.</p>
+    </div>
+    <div class="periods" role="group" aria-label="Analytics period">
+      @for (period of periods; track period) {
+        <button
+          type="button"
+          [class.selected]="days === period"
+          [attr.aria-pressed]="days === period"
+          (click)="selectPeriod(period)"
+        >
+          {{ period }}d
+        </button>
+      }
+    </div>
+  </header>
+  @if (loading) {
+    <div class="dashboard-skeleton" role="status" aria-label="Loading your journaling patterns">
+      <span class="sr-only">Loading your journaling patterns...</span>
+      <div class="metrics" aria-hidden="true">
+        @for (metric of ['Entries', 'Active days', 'Current streak', 'Analyzed']; track metric) {
+          <article class="metric-skeleton">
+            <span>{{ metric }}</span>
+            <div class="loading-shimmer metric-value"></div>
+            @if (metric === 'Current streak') { <div class="loading-shimmer metric-detail"></div> }
+          </article>
+        }
+      </div>
+      <div class="chart-grid" aria-hidden="true">
+        <article class="chart-card">
+          <h3>Journaling activity</h3>
+          <p>Every square represents a day. Brighter squares mean more entries.</p>
+          <div class="calendar-skeleton" [style.min-height.px]="days === 90 ? 305 : 166">
+            <div class="calendar-cells">
+              @for (cell of calendarSkeletonCells; track $index) {
+                <div class="loading-shimmer"></div>
+              }
+            </div>
+          </div>
+          <div class="loading-shimmer legend-skeleton"></div>
+        </article>
+        <article class="chart-card">
+          <h3>Writing rhythm</h3>
+          <p>Entries in each seven-day interval.</p>
+          <div class="bar-skeleton" [style.height.px]="days === 90 ? 325 : 186">
+            @for (bar of skeletonBars; track $index) {
+              <div class="loading-shimmer" [style.height.%]="bar"></div>
+            }
+          </div>
+        </article>
+        <article class="chart-card wide">
+          <h3>Words written</h3>
+          <p>Words saved in entries during each interval.</p>
+          <div class="bar-skeleton" style="height: 180px">
+            @for (bar of skeletonBars; track $index) {
+              <div class="loading-shimmer" [style.height.%]="bar"></div>
+            }
+          </div>
+        </article>
+      </div>
+    </div>
+  } @else if (error) {
+    <div class="state" role="alert">
+      Unable to load your analytics. <button type="button" (click)="reload()">Try again</button>
+    </div>
+  } @else if (data; as analytics) {
+    <div class="metrics">
+      <article>
+        <span>Entries</span><strong>{{ analytics.statistics.totalEntries }}</strong>
+      </article>
+      <article>
+        <span>Active days</span
+        ><strong
+          >{{ analytics.statistics.activeDays }}<small> / {{ days }}</small></strong
+        >
+      </article>
+      <article>
+        <span>Current streak</span
+        ><strong>{{ analytics.statistics.currentStreak }}<small> days</small></strong
+        ><small>Best in period · {{ analytics.statistics.longestStreak }}</small>
+      </article>
+      <article>
+        <span>Analyzed</span
+        ><strong
+          >{{ analytics.statistics.analyzedEntries
+          }}<small> / {{ analytics.statistics.totalEntries }}</small></strong
+        >
+      </article>
+    </div>
+    <div class="chart-grid">
+      <article class="chart-card activity" [class.wide]="!analytics.statistics.totalEntries">
+        <h3>Journaling activity</h3>
+        <p>Every square represents a day. Brighter squares mean more entries.</p>
+        <app-dashboard-chart label="Entries by day" [options]="activity" [height]="days === 90 ? 305 : 166" />
+        <div class="calendar-legend"><span>Less</span><i></i><i></i><i></i><span>More</span></div>
+      </article>
+      @if (analytics.statistics.totalEntries) {
+        <article class="chart-card">
+          <h3>Writing rhythm</h3>
+          <p>Entries in each seven-day interval.</p>
+          <app-dashboard-chart
+            label="Weekly journal frequency"
+            [options]="frequency"
+            [height]="days === 90 ? 325 : 186"
+          />
+        </article>
+      }
+    </div>
+    @if (!analytics.statistics.totalEntries) {
+      <div class="state">Your patterns will appear as you write your first entries.</div>
+    } @else {
+      <div class="chart-grid">
+        <article class="chart-card wide">
+          <h3>Words written</h3>
+          <p>Words saved in entries during each interval.</p>
+          <app-dashboard-chart label="Weekly word count" [options]="writing" [height]="180" />
+        </article>
+      </div>
+      @if (analytics.statistics.analyzedEntries) {
+        <p class="coverage">
+          AI patterns from {{ analytics.statistics.analyzedEntries }} of
+          {{ analytics.statistics.totalEntries }} entries. Emotions and themes can coexist in one entry.
+        </p>
+        <div class="chart-grid">
+          @if (analytics.emotions.length) {
+            <article class="chart-card">
+              <h3>Emotional tones</h3>
+              <p>Share of analyzed entries featuring each emotion.</p>
+              <app-dashboard-chart label="Emotional tone distribution" [options]="emotionalDistribution" />
+            </article>
+          }
+          @if (analytics.themes.length) {
+            <article class="chart-card">
+              <h3>Recurring themes</h3>
+              <p>Topics appearing most often in your writing.</p>
+              <app-dashboard-chart label="Recurring themes" [options]="themeDistribution" />
+            </article>
+          }
+          @if (analytics.emotions.length && analytics.weekly.length > 1) {
+            <article class="chart-card">
+              <h3>Emotional trends</h3>
+              <p>Weekly share of analyzed entries. Gaps indicate missing analysis.</p>
+              <app-dashboard-chart
+                label="Emotional trends by week"
+                [options]="emotionalTrends"
+                [height]="270"
+              />
+            </article>
+          }
+          @if (analytics.previousAnalyzedEntries && analytics.themeTrends.length) {
+            <article class="chart-card">
+              <h3>Emerging themes</h3>
+              <p>Compare this period with the preceding {{ days }} days.</p>
+              <app-dashboard-chart label="Theme trends comparison" [options]="themeTrends" [height]="270" />
+            </article>
+          }
+          @if (analytics.relationships.length) {
+            <article class="chart-card wide">
+              <h3>Themes and emotions</h3>
+              <p>Number of analyzed entries where each theme and emotion appear together.</p>
+              <app-dashboard-chart
+                label="Theme and emotion co-occurrence"
+                [options]="relationships"
+                [height]="300"
+              />
+            </article>
+          }
+        </div>
+        @if (!analytics.emotions.length && !analytics.themes.length) {
+          <div class="state">Your analyzed entries have no supported emotional or thematic labels yet.</div>
+        }
+      } @else {
+        <div class="state">
+          Open the AI analysis for a saved journal entry to start discovering your emotional and thematic
+          patterns. <a routerLink="/journal">View journals →</a>
+        </div>
+      }
+    }
+  }
+  <header class="section-header insights-header">
+    <div>
+      <h2>Personal insights</h2>
+      <p>Patterns identified across your journal reflections.</p>
+    </div>
+    <a routerLink="/insights">View all →</a>
+  </header>
+  @if (insightsLoading) {
+    <div class="insight-grid" role="status" aria-label="Loading insights">
+      <span class="sr-only">Loading insights...</span>
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <article class="insight-skeleton" aria-hidden="true">
+          <div class="loading-shimmer insight-tag"></div>
+          <div class="loading-shimmer insight-title"></div>
+          <div class="loading-shimmer insight-line"></div>
+          <div class="loading-shimmer insight-line short"></div>
+          <div class="loading-shimmer insight-footer"></div>
+        </article>
+      }
+    </div>
+  } @else if (insightsError) {
+    <div class="state">
+      Unable to load insights. <button type="button" (click)="loadInsights()">Try again</button>
+    </div>
+  } @else if (!insights.length) {
+    <div class="state">
+      Insights appear once enough journal entries have been analyzed to identify meaningful patterns.
+    </div>
+  } @else {
+    <div class="insight-grid">
+      @for (insight of insights; track insight.id) {
+        <app-insight-card [insight]="insight" />
+      }
+    </div>
+  }
+</section>
