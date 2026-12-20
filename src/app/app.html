@@ -13,3 +13,16 @@
 </div>
 
 <ngx-sonner-toaster />
+
+@if (aiUnavailable() && !aiWarningDismissed()) {
+  <div class="ai-warning" role="status">
+    <svg lucideCircleAlert aria-hidden="true"></svg>
+    <div>
+      <strong>AI services temporarily unavailable</strong>
+      <p>AI features may be limited. Please try again later.</p>
+    </div>
+    <button type="button" aria-label="Dismiss AI warning" (click)="aiWarningDismissed.set(true)">
+      <svg lucideX aria-hidden="true"></svg>
+    </button>
+  </div>
+}

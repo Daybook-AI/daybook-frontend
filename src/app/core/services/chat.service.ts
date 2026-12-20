@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable, NgZone } from "@angular/core";
-import { Observable } from "rxjs";
+import { Observable, Subject, tap } from "rxjs";
 import { AppConstants } from "../constants/app.constants";
 import { AuthService } from "./auth.service";
 import { IChatConversation, IChatStreamEvent, IChatThreadResponse } from "../../features/chat/interfaces/chat-message.interface";
@@ -12,6 +12,8 @@ export class ChatService {
     private readonly _authService = inject(AuthService);
     private readonly _ngZone = inject(NgZone);
     private readonly _apiUrl = `${AppConstants.domain}/chat`;
+    private readonly _generationStatusChanged = new Subject<void>();
+    readonly generationStatusChanged$ = this._generationStatusChanged.asObservable();
 
     getConversations(): Observable<IApiResponse<IChatConversation[]>> {
         return this._httpClient.get<IApiResponse<IChatConversation[]>>(`${this._apiUrl}/conversations`);
@@ -22,7 +24,9 @@ export class ChatService {
     }
 
     sendMessage(content: string, conversationId: number | null = null): Observable<IApiResponse<IChatThreadResponse>> {
-        return this._httpClient.post<IApiResponse<IChatThreadResponse>>(`${this._apiUrl}/message`, { content, conversationId });
+        return this._httpClient.post<IApiResponse<IChatThreadResponse>>(`${this._apiUrl}/message`, { content, conversationId }).pipe(
+            tap({ next: () => this._generationStatusChanged.next(), error: () => this._generationStatusChanged.next() }),
+        );
     }
 
     sendMessageStream(
@@ -116,7 +120,12 @@ export class ChatService {
             return () => {
                 abortController.abort();
             };
-        });
+        }).pipe(tap({
+            next: (event) => {
+                if (event.event === 'done' || event.event === 'error') this._generationStatusChanged.next();
+            },
+            error: () => this._generationStatusChanged.next(),
+        }));
     }
 
     renameConversation(id: number, title: string): Observable<IApiResponse<IChatConversation>> {
