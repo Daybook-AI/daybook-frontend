@@ -105,7 +105,7 @@ export class VerifyOtpComponent {
 
         this._authService.clearPendingRegistration();
 
-        this._router.navigate(['/journal']);
+        this._router.navigate(['/home']);
 
       },
 

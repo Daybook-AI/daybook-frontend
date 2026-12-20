@@ -355,11 +355,11 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
       return;
     }
 
-    this._router.navigateByUrl(targetUrl ?? '/journal');
+    this._router.navigateByUrl(targetUrl ?? '/home');
   }
 
   discardDraft(): void {
-    this.pendingNavigationUrl = '/journal';
+    this.pendingNavigationUrl = '/home';
 
     if (this.isDirty) {
       this.showUnsavedChangesModal = true;
@@ -371,7 +371,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     }
     this.menuOpen = false;
     this.isDirty = false;
-    this._router.navigate(['/journal']);
+    this._router.navigate(['/home']);
   }
 
   backToJournal(): void {
@@ -388,7 +388,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     if (window.history.length > 1) {
       this._location.back();
     } else {
-      this._router.navigate(['/journal']);
+      this._router.navigate(['/home']);
     }
   }
 

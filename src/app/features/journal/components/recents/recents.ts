@@ -39,7 +39,7 @@ export class RecentsJournalComponent implements OnInit {
   }
 
   viewAllEntries(): void {
-    this._router.navigate(['journal/list']);
+    this._router.navigate(['/journal']);
   }
 
   loadEntries(): void {

@@ -35,7 +35,7 @@ export class App {
         const firstSegment = this.router.parseUrl(event.urlAfterRedirects)
           .root.children['primary']?.segments[0]?.path;
         const isAuthenticatedRoute =
-          firstSegment === 'journal' || firstSegment === 'chat';
+          firstSegment === 'home' || firstSegment === 'journal' || firstSegment === 'chat' || firstSegment === 'insights';
         this.showAuthenticatedChrome.set(isAuthenticatedRoute);
         this.showDefaultHeader.set(
           isAuthenticatedRoute && firstSegment !== 'chat',

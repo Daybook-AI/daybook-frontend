@@ -41,14 +41,22 @@ export const routes: Routes = [
     },
 
     {
+        path: 'home',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('../app/features/journal/pages/journal/journal')
+                .then(c => c.JournalComponenet)
+    },
+    {
         path: 'journal',
         canActivate: [authGuard],
         children: [
             {
                 path: '',
+                pathMatch: 'full',
                 loadComponent: () =>
-                    import('../app/features/journal/pages/journal/journal')
-                        .then(c => c.JournalComponenet)
+                    import('../app/features/journal/pages/all-journals/all-journals')
+                        .then(c => c.AllJournalsComponent)
             },
             {
                 path: 'write',
@@ -56,12 +64,6 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('../app/features/journal/pages/journal-write/journal-write')
                         .then(c => c.JournalWritePageComponent)
-            },
-            {
-                path: 'list',
-                loadComponent: () =>
-                    import('../app/features/journal/pages/all-journals/all-journals')
-                        .then(c => c.AllJournalsComponent)
             },
             {
                 path: ':id',
