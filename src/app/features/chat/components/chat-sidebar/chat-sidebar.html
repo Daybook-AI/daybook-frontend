@@ -6,7 +6,7 @@
     [attr.inert]="!isOpen ? '' : null">
     <!-- Sidebar header -->
     <header class="sidebar-header">
-        <div class="sidebar-brand">
+        <a class="sidebar-brand" routerLink="/home" aria-label="Daybook home">
             <span class="brand-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path d="M6 4h12v16H6z" />
@@ -17,7 +17,7 @@
             <span class="brand-name">
                 Daybook AI<span class="brand-dot">.</span>
             </span>
-        </div>
+        </a>
 
         <button type="button" class="sidebar-icon-button sidebar-collapse-button" aria-label="Collapse sidebar"
             (click)="toggleSidebar.emit()">

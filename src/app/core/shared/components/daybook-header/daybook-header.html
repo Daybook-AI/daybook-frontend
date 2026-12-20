@@ -10,8 +10,10 @@
       <path d="M9 7h6M9 10h6M9 13h4"></path>
     </svg>
   </button>
-  } @else if (!showSidebarToggle) {
-  <div class="flex items-center gap-2">
+  }
+  @if (!showSidebarToggle || !sidebarExpanded) {
+  <a routerLink="/home" routerLinkActive="brand-active" [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page" aria-label="Daybook home" class="brand-link flex shrink-0 items-center gap-2">
     <span
       class="grid h-[26px] w-[26px] place-items-center rounded-[7px] border border-[#2A2B30] bg-[#1B1C20] text-[#D9A441]"
       aria-hidden="true">
@@ -21,18 +23,18 @@
         <path d="M9 7h6M9 10h6M9 13h4"></path>
       </svg>
     </span>
-    <h1 class="text-lg font-semibold tracking-tight text-[#F1EEE8]">Daybook</h1>
+    <span class="text-lg font-semibold tracking-tight text-[#F1EEE8]">Daybook</span>
     <span class="rounded bg-[#24252A] px-1.5 py-0.5 text-[9px] text-[#D9A441]">AI</span>
-  </div>
+  </a>
   } @else {
   <span class="h-9 w-9 shrink-0" aria-hidden="true"></span>
   }
 
   <nav class="hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="Main navigation">
-    <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+    <a routerLink="/journal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
       ariaCurrentWhenActive="page"
       class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
-      HOME
+      JOURNAL
     </a>
     <a routerLink="/chat" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
       ariaCurrentWhenActive="page"

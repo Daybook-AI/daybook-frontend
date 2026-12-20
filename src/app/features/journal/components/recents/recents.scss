@@ -1,6 +1,39 @@
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.recent-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.recent-header { min-height: 28px; }
+.recent-state { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.recent-grid,
 .recent-skeletons {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.recent-entry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.recent-entry-footer { margin-top: auto; padding-top: 10px; }
+
+@container (min-width: 500px) {
+  .recent-grid, .recent-skeletons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recent-grid > :last-child:nth-child(odd), .recent-skeletons > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .recent-grid:has(> :nth-child(3)) { flex: 1; }
 }
 
 .recent-skeleton {

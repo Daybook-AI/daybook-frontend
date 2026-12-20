@@ -1,7 +1,5 @@
-<main class="insight-detail-page min-h-screen bg-[#0F1115] pb-24 text-[#F4F1EA]">
+<main class="insight-detail-page bg-[#0F1115] py-4 text-[#F4F1EA]">
   <div class="mx-auto w-full max-w-3xl px-5">
-    <app-daybook-header></app-daybook-header>
-
     <a routerLink="/insights" class="back-link">← Back to insights</a>
 
     @if (isLoading) {
@@ -107,5 +105,4 @@
     }
   </div>
 
-  <app-bottom-navigation></app-bottom-navigation>
 </main>

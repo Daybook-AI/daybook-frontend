@@ -11,8 +11,6 @@ import {
   IInsightEvidence,
   IInsightPaginationMeta,
 } from '../../interfaces/insight.interface';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
-import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
 
 @Component({
   selector: 'app-insight-detail',
@@ -21,8 +19,6 @@ import { DaybookHeaderComponent } from '../../../../core/shared/components/daybo
     CommonModule,
     DatePipe,
     RouterLink,
-    BottomNavigationComponent,
-    DaybookHeaderComponent,
   ],
   templateUrl: './insight-detail.html',
   styleUrl: './insight-detail.scss',

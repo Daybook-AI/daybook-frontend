@@ -16,7 +16,7 @@ import { AuthService } from '../../../services/auth.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './daybook-header.html',
-  styles: ['.active { color: #D9A441; background: #24252A; }'],
+  styles: ['.active { color: #D9A441; background: #24252A; }', '.brand-link { text-decoration: none; } .brand-link:focus-visible { outline: 2px solid #D9A441; outline-offset: 4px; border-radius: 4px; } .brand-active > span:first-child { border-color: #D9A441; }'],
 })
 export class DaybookHeaderComponent {
   private readonly destroyRef = inject(DestroyRef);

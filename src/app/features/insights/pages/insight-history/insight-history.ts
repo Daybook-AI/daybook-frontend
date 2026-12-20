@@ -15,8 +15,6 @@ import {
   InsightStatus,
 } from '../../interfaces/insight.interface';
 import { InsightCardComponent } from '../../components/insight-card/insight-card';
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
-import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
 
 @Component({
   selector: 'app-insight-history',
@@ -26,8 +24,6 @@ import { DaybookHeaderComponent } from '../../../../core/shared/components/daybo
     FormsModule,
     RouterLink,
     InsightCardComponent,
-    BottomNavigationComponent,
-    DaybookHeaderComponent,
   ],
   templateUrl: './insight-history.html',
   styleUrl: './insight-history.scss',

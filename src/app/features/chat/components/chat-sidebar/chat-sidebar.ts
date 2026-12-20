@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { IChatConversation } from '../../interfaces/chat-message.interface';
 import { ConfirmBoxComponent } from '../../../../core/shared/components/confirm-box/confirm-box';
 
@@ -26,7 +27,7 @@ interface ConversationGroup {
 @Component({
   selector: 'app-chat-sidebar',
   standalone: true,
-  imports: [FormsModule, ConfirmBoxComponent],
+  imports: [FormsModule, ConfirmBoxComponent, RouterLink],
   templateUrl: './chat-sidebar.html',
   styleUrl: './chat-sidebar.scss',
 })
