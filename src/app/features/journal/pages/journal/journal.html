@@ -1,13 +1,14 @@
 <div class="journal-home bg-[#0F1115] text-[#F4F1EA]">
-  <main class="mx-auto w-full max-w-md px-5">
+  <main class="home-layout">
     <section class="mb-5 mt-2">
       <p class="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#D9A441]">
         ✦ Evening sanctuary · {{ todayLabel }}
       </p>
-      <h2 class="journal-serif text-[27px] leading-tight tracking-tight">A moment for yourself.</h2>
+      <h2 class="journal-serif text-[27px] leading-tight tracking-tight">{{ user()?.username ? 'Welcome, ' + user()?.username + '.' : 'A moment for yourself.' }}</h2>
       <p class="mt-2 text-xs text-[#9A9DA5]">Your thoughts, your patterns, your progress.</p>
     </section>
 
+    <div class="home-reflection">
     <section class="quick-compose-card rounded-2xl border border-[#24272E] bg-[#191B20] p-4">
       <div class="mb-3 flex items-center justify-between">
         <span class="text-[9px] font-semibold uppercase tracking-wide text-[#D9A441]">✦ Quick reflection</span>
@@ -34,7 +35,9 @@
 
       <div class="mt-4 flex items-center justify-end">
         <button type="button" (click)="saveEntry()" [disabled]="isSaving || !journalTitle.trim()"
-          class="rounded-lg bg-[#D9A441] px-4 py-2 text-[10px] font-semibold text-[#171717] transition hover:bg-[#E8B653] disabled:cursor-not-allowed disabled:opacity-60">
+          [attr.aria-busy]="isSaving"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#D9A441] px-4 py-2 text-[10px] font-semibold text-[#171717] transition hover:bg-[#E8B653] disabled:cursor-not-allowed disabled:opacity-60">
+          @if (isSaving) { <span class="loading-spinner" aria-hidden="true"></span> }
           {{ isSaving ? 'Submitting...' : 'Submit entry' }}
         </button>
       </div>
@@ -71,7 +74,9 @@
     </section>
 
     <!-- Recently captured -->
-    <app-recent-journals (openEditorEvent)="openEditor()" [isLoading]=isLoadingEntries></app-recent-journals>
+    <app-recent-journals (openEditorEvent)="openEditor()"></app-recent-journals>
+    </div>
+    <app-dashboard class="home-dashboard" />
   </main>
 
 </div> 

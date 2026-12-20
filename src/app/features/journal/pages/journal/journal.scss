@@ -29,6 +29,19 @@ button:disabled {
   overflow-x: clip;
 }
 
+.home-layout {
+  width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px;
+  display: grid; grid-template-columns: minmax(300px, 365px) minmax(0, 1fr); gap: 20px 30px;
+  align-items: start;
+}
+.home-layout > section:first-child { grid-column: 1 / -1; margin-bottom: 0; }
+.home-reflection, .home-dashboard { min-width: 0; }
+@media (max-width: 900px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); max-width: 680px; padding: 16px 18px 36px; }
+  .home-reflection { display: contents; }
+  .home-dashboard { grid-row: 3; }
+}
+
 .journal-serif {
   font-family: Georgia, 'Times New Roman', serif;
 }

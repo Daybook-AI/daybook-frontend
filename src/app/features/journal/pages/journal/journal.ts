@@ -20,10 +20,12 @@ import {
 import { IJournalDocument } from '../../../../core/shared/interfaces/journal-document.interface';
 import { JournalService } from '../../../../core/services/journal.service';
 import { RecentsJournalComponent } from '../../components/recents/recents';
+import { DashboardComponent } from '../../components/dashboard/dashboard';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-journal',
-  imports: [CommonModule, FormsModule, RecentsJournalComponent],
+  imports: [CommonModule, FormsModule, RecentsJournalComponent, DashboardComponent],
   templateUrl: './journal.html',
   styleUrl: './journal.scss',
 })
@@ -32,6 +34,9 @@ export class JournalComponenet implements OnInit, OnDestroy {
   private readonly _journalService = inject(JournalService);
   private readonly _draftService = inject(JournalDraftService);
   private readonly _destroy$ = new Subject<void>();
+  readonly user = inject(AuthService).user;
+
+  @ViewChild(DashboardComponent) dashboard?: DashboardComponent;
 
   @ViewChild(RecentsJournalComponent)
   readonly recentComponent!: RecentsJournalComponent;
@@ -44,7 +49,6 @@ export class JournalComponenet implements OnInit, OnDestroy {
   quickComposerText = '';
 
   isSaving = false;
-  isLoadingEntries = false;
   isDirty = false;
 
   saveError = '';
@@ -125,6 +129,7 @@ export class JournalComponenet implements OnInit, OnDestroy {
         next: () => {
           this.resetDraft();
           this.recentComponent.loadEntries();
+          this.dashboard?.reload();
           this.scrollToRecentJournals();
         },
         error: () => {

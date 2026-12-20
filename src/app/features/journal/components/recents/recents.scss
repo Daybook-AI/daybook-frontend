@@ -1,0 +1,29 @@
+.recent-skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+.recent-skeleton {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #252830;
+  border-radius: 12px;
+  background: #191b20;
+  padding: 12px;
+}
+
+.recent-skeleton-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.recent-skeleton-meta .loading-shimmer {
+  width: 56px;
+  height: 9px;
+}
+
+.recent-skeleton-meta .loading-shimmer:last-child { width: 80px; }
+.recent-skeleton-line { height: 11px; }
+.recent-skeleton-line.short { width: 70%; }
+.recent-skeleton-footer { width: 45%; height: 9px; margin-top: 4px; }
