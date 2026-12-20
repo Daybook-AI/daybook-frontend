@@ -33,7 +33,7 @@
         <article class="chart-card">
           <h3>Journaling activity</h3>
           <p>Every square represents a day. Brighter squares mean more entries.</p>
-          <div class="calendar-skeleton" [style.min-height.px]="days === 90 ? 305 : 166">
+          <div class="calendar-skeleton" [style.min-height.px]="days === 90 ? 305 : 152">
             <div class="calendar-cells">
               @for (cell of calendarSkeletonCells; track $index) {
                 <div class="loading-shimmer"></div>
@@ -45,16 +45,16 @@
         <article class="chart-card">
           <h3>Writing rhythm</h3>
           <p>Entries in each seven-day interval.</p>
-          <div class="bar-skeleton" [style.height.px]="days === 90 ? 325 : 186">
+          <div class="bar-skeleton" [style.height.px]="days === 90 ? 325 : 180">
             @for (bar of skeletonBars; track $index) {
               <div class="loading-shimmer" [style.height.%]="bar"></div>
             }
           </div>
         </article>
-        <article class="chart-card wide">
+        <article class="chart-card">
           <h3>Words written</h3>
           <p>Words saved in entries during each interval.</p>
-          <div class="bar-skeleton" style="height: 180px">
+          <div class="bar-skeleton" [style.height.px]="days === 90 ? 325 : 180">
             @for (bar of skeletonBars; track $index) {
               <div class="loading-shimmer" [style.height.%]="bar"></div>
             }
@@ -94,7 +94,7 @@
       <article class="chart-card activity" [class.wide]="!analytics.statistics.totalEntries">
         <h3>Journaling activity</h3>
         <p>Every square represents a day. Brighter squares mean more entries.</p>
-        <app-dashboard-chart label="Entries by day" [options]="activity" [height]="days === 90 ? 305 : 166" />
+        <app-dashboard-chart label="Entries by day" [options]="activity" [height]="days === 90 ? 305 : 152" />
         <div class="calendar-legend"><span>Less</span><i></i><i></i><i></i><span>More</span></div>
       </article>
       @if (analytics.statistics.totalEntries) {
@@ -104,39 +104,37 @@
           <app-dashboard-chart
             label="Weekly journal frequency"
             [options]="frequency"
-            [height]="days === 90 ? 325 : 186"
+            [height]="days === 90 ? 325 : 180"
           />
+        </article>
+        <article class="chart-card">
+          <h3>Words written</h3>
+          <p>Words saved in entries during each interval.</p>
+          <app-dashboard-chart label="Weekly word count" [options]="writing" [height]="days === 90 ? 325 : 180" />
         </article>
       }
     </div>
     @if (!analytics.statistics.totalEntries) {
       <div class="state">Your patterns will appear as you write your first entries.</div>
     } @else {
-      <div class="chart-grid">
-        <article class="chart-card wide">
-          <h3>Words written</h3>
-          <p>Words saved in entries during each interval.</p>
-          <app-dashboard-chart label="Weekly word count" [options]="writing" [height]="180" />
-        </article>
-      </div>
       @if (analytics.statistics.analyzedEntries) {
         <p class="coverage">
           AI patterns from {{ analytics.statistics.analyzedEntries }} of
           {{ analytics.statistics.totalEntries }} entries. Emotions and themes can coexist in one entry.
         </p>
-        <div class="chart-grid">
+        <div class="chart-grid pattern-grid">
           @if (analytics.emotions.length) {
             <article class="chart-card">
               <h3>Emotional tones</h3>
               <p>Share of analyzed entries featuring each emotion.</p>
-              <app-dashboard-chart label="Emotional tone distribution" [options]="emotionalDistribution" />
+              <app-dashboard-chart label="Emotional tone distribution" [options]="emotionalDistribution" [height]="220" />
             </article>
           }
           @if (analytics.themes.length) {
             <article class="chart-card">
               <h3>Recurring themes</h3>
               <p>Topics appearing most often in your writing.</p>
-              <app-dashboard-chart label="Recurring themes" [options]="themeDistribution" />
+              <app-dashboard-chart label="Recurring themes" [options]="themeDistribution" [height]="220" />
             </article>
           }
           @if (analytics.emotions.length && analytics.weekly.length > 1) {
@@ -146,7 +144,7 @@
               <app-dashboard-chart
                 label="Emotional trends by week"
                 [options]="emotionalTrends"
-                [height]="270"
+                [height]="220"
               />
             </article>
           }
@@ -154,7 +152,7 @@
             <article class="chart-card">
               <h3>Emerging themes</h3>
               <p>Compare this period with the preceding {{ days }} days.</p>
-              <app-dashboard-chart label="Theme trends comparison" [options]="themeTrends" [height]="270" />
+              <app-dashboard-chart label="Theme trends comparison" [options]="themeTrends" [height]="220" />
             </article>
           }
           @if (analytics.relationships.length) {
@@ -164,7 +162,7 @@
               <app-dashboard-chart
                 label="Theme and emotion co-occurrence"
                 [options]="relationships"
-                [height]="300"
+                [height]="245"
               />
             </article>
           }

@@ -1,10 +1,10 @@
 <div class="journal-home bg-[#0F1115] text-[#F4F1EA]">
   <main class="home-layout">
-    <section class="mb-5 mt-2">
+    <section class="home-welcome">
       <p class="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#D9A441]">
         ✦ Evening sanctuary · {{ todayLabel }}
       </p>
-      <h2 class="journal-serif text-[27px] leading-tight tracking-tight">{{ user()?.username ? 'Welcome, ' + user()?.username + '.' : 'A moment for yourself.' }}</h2>
+      <h1 class="journal-serif text-[27px] leading-tight tracking-tight">{{ user()?.username ? 'Welcome, ' + user()?.username + '.' : 'A moment for yourself.' }}</h1>
       <p class="mt-2 text-xs text-[#9A9DA5]">Your thoughts, your patterns, your progress.</p>
     </section>
 
@@ -22,18 +22,17 @@
         [(ngModel)]="journalTitle" (ngModelChange)="onTitleChange()" placeholder="Give this entry a title..."
         aria-label="Journal title" />
 
-      <label class="mt-4 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A9DA5]">Entry</label>
+      <label class="mt-3 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A9DA5]">Entry</label>
       <textarea
         class="quick-compose-text mt-2 w-full resize-none rounded-xl border border-[#2A2E37] bg-[#14161A] p-3 text-sm leading-6 text-[#F4F1EA] placeholder:text-[#7E818A]"
-        rows="6" [value]="quickComposerText" (input)="onQuickComposerInput($event)"
+        rows="4" [value]="quickComposerText" (input)="onQuickComposerInput($event)"
         placeholder="What's on your mind today?" aria-label="Journal entry content"></textarea>
 
-      <div class="mt-3 flex items-center justify-between gap-3">
-        <span class="text-[10px] text-[#9A9DA5]">{{ totalCharacters }} characters</span>
-        <span class="text-[9px] text-[#9A9DA5]">Private &amp; encrypted</span>
-      </div>
-
-      <div class="mt-4 flex items-center justify-end">
+      <div class="compose-footer">
+        <div class="compose-meta">
+          <span class="text-[10px] text-[#9A9DA5]">{{ totalCharacters }} characters</span>
+          <span class="text-[9px] text-[#9A9DA5]">Private &amp; encrypted</span>
+        </div>
         <button type="button" (click)="saveEntry()" [disabled]="isSaving || !journalTitle.trim()"
           [attr.aria-busy]="isSaving"
           class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#D9A441] px-4 py-2 text-[10px] font-semibold text-[#171717] transition hover:bg-[#E8B653] disabled:cursor-not-allowed disabled:opacity-60">
@@ -47,7 +46,8 @@
       }
     </section>
 
-    <section class="coming-soon-card mt-4 rounded-xl border border-[#252830] bg-[#191B20] p-4"
+    <div class="home-upcoming">
+    <section class="coming-soon-card rounded-xl border border-[#252830] bg-[#191B20] p-3"
       aria-label="Prompt of the day, coming soon">
       <div class="coming-soon-content" aria-hidden="true">
         <div class="mb-3 flex items-center justify-between">
@@ -60,22 +60,21 @@
           <span class="text-[9px] text-[#858994]">3 min practice</span>
         </div>
       </div>
-      <div class="coming-soon-overlay" role="status">Coming soon</div>
+      <div class="coming-soon-overlay" role="status"><span>Prompt of the day</span><small>Coming soon</small></div>
     </section>
 
-    <section class="coming-soon-card ritual-card mt-4 flex min-h-[78px] items-end justify-between rounded-xl p-3"
+    <section class="coming-soon-card ritual-card flex items-end justify-between rounded-xl p-3"
       aria-label="Evening ritual, coming soon">
       <div class="coming-soon-content flex min-h-[52px] w-full items-end justify-between" aria-hidden="true">
         <p class="journal-serif max-w-[210px] text-xs italic leading-relaxed text-[#F4F1EA]">“Quiet minds find their
           rhythm in stillness.”</p>
         <span class="text-[8px] uppercase leading-relaxed tracking-wide text-[#E4C17B]">Evening<br />ritual</span>
       </div>
-      <div class="coming-soon-overlay" role="status">Coming soon</div>
+      <div class="coming-soon-overlay" role="status"><span>Evening ritual</span><small>Coming soon</small></div>
     </section>
-
-    <!-- Recently captured -->
-    <app-recent-journals (openEditorEvent)="openEditor()"></app-recent-journals>
     </div>
+    </div>
+    <app-recent-journals class="home-recents" (openEditorEvent)="openEditor()"></app-recent-journals>
     <app-dashboard class="home-dashboard" />
   </main>
 

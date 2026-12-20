@@ -30,16 +30,33 @@ button:disabled {
 }
 
 .home-layout {
-  width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px;
-  display: grid; grid-template-columns: minmax(300px, 365px) minmax(0, 1fr); gap: 20px 30px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 24px 32px;
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  gap: 22px 18px;
   align-items: start;
 }
-.home-layout > section:first-child { grid-column: 1 / -1; margin-bottom: 0; }
-.home-reflection, .home-dashboard { min-width: 0; }
-@media (max-width: 900px) {
-  .home-layout { grid-template-columns: minmax(0, 1fr); max-width: 680px; padding: 16px 18px 36px; }
-  .home-reflection { display: contents; }
-  .home-dashboard { grid-row: 3; }
+.home-welcome, .home-dashboard { grid-column: 1 / -1; }
+.home-reflection, .home-dashboard, .home-recents { min-width: 0; }
+.home-reflection {
+  display: grid;
+  gap: 10px;
+}
+.home-recents { align-self: stretch; }
+.compose-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.compose-meta { display: flex; flex-direction: column; gap: 3px; }
+.home-upcoming { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 850px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); max-width: 720px; padding: 16px 18px 28px; gap: 20px; }
 }
 
 .journal-serif {
@@ -50,6 +67,7 @@ button:disabled {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  height: 76px;
 }
 
 .coming-soon-content {
@@ -61,15 +79,20 @@ button:disabled {
   position: absolute;
   z-index: 1;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(15 17 21 / 30%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: rgb(15 17 21 / 53%);
   color: #e4c17b;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
 }
+
+.coming-soon-overlay small { color: #9a9da5; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; }
 
 .ritual-card {
   position: relative;

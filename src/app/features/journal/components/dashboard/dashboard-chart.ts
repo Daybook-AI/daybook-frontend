@@ -28,7 +28,7 @@ use([
   selector: 'app-dashboard-chart',
   template:
     '<div #surface class="chart-surface" [style.height.px]="height" [attr.aria-label]="label" role="img"></div>',
-  styles: ['.chart-surface { width: 100%; min-width: 0; }'],
+  styles: [':host { display: block; width: 100%; min-width: 0; }', '.chart-surface { width: 100%; min-width: 0; overflow: hidden; }'],
 })
 export class DashboardChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) options!: EChartsCoreOption;

@@ -6,8 +6,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { BottomNavigationComponent } from '../../../../core/shared/components/bottom-navigation/bottom-navigation';
-import { DaybookHeaderComponent } from '../../../../core/shared/components/daybook-header/daybook-header';
 import { InsightService } from '../../../../core/services/insight.service';
 import { InsightCardComponent } from '../../components/insight-card/insight-card';
 import {
@@ -24,8 +22,6 @@ import {
     CommonModule,
     FormsModule,
     RouterLink,
-    DaybookHeaderComponent,
-    BottomNavigationComponent,
     InsightCardComponent,
   ],
   templateUrl: './insights.html',

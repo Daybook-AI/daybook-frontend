@@ -247,7 +247,7 @@ export class DashboardComponent implements OnInit {
     const emotions = data.emotions.slice(0, 5).map((item) => item.name);
     this.relationships = {
       ...base,
-      grid: { left: 6, right: 10, top: 10, bottom: 65, containLabel: true },
+      grid: { left: 6, right: 10, top: 10, bottom: 18, containLabel: true },
       tooltip: {
         ...base.tooltip,
         formatter: (item: { value: [number, number, number] }) =>
