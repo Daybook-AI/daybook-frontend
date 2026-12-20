@@ -65,7 +65,7 @@ export class LoginComponent {
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: () => {
-          this._router.navigate(['/journal']);
+          this._router.navigate(['/home']);
         },
         error: (error) => {
           this.errorMessage =

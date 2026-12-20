@@ -12,7 +12,7 @@ export class BottomNavigationComponent {
   @Input() fixed = true;
 
   readonly items = [
-    { label: 'JOURNAL', route: '/journal', icon: 'journal' },
+    { label: 'HOME', route: '/home', icon: 'home' },
     { label: 'CHAT', route: '/chat', icon: 'chat' },
     { label: 'INSIGHTS', route: '/insights', icon: 'insights' },
   ] as const;

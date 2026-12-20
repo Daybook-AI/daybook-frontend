@@ -409,7 +409,7 @@ export class AllJournalsComponent implements OnInit {
   }
 
   goToHome(): void {
-    this._router.navigate(['/journal'])
+    this._router.navigate(['/home'])
   }
 
   openDeleteConfirmation(entry: IJournalViewEntry, event: Event): void {
