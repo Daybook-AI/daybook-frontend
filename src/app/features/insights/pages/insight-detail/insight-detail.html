@@ -26,6 +26,10 @@
           <p class="detail-description">{{ insight.description }}</p>
           <dl class="detail-meta">
             <div>
+              <dt>Confidence</dt>
+              <dd>{{ insight.confidence === null ? 'Unavailable' : (insight.confidence | percent) }}</dd>
+            </div>
+            <div>
               <dt>Observed</dt>
               <dd>{{ insight.firstObservedAt | date: 'MMM d, y' }}</dd>
             </div>
