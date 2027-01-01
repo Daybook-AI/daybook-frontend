@@ -1,3 +1,5 @@
+import { toast } from 'ngx-sonner';
+import { ConfirmBoxComponent } from '../../../../core/shared/components/confirm-box/confirm-box';
 import {
   Component,
   DestroyRef,
@@ -50,7 +52,7 @@ interface AutosaveSnapshot {
 @Component({
   selector: 'app-journal-write-page',
   standalone: true,
-  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, EntryAnalysisComponent],
+  imports: [JournalEditorComponent, UnsavedChangesModalComponent, GoBackComponent, EntryAnalysisComponent, ConfirmBoxComponent],
   templateUrl: './journal-write.html',
   styleUrl: './journal-write.scss',
 })
@@ -78,15 +80,12 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   isLoadingEntry = false;
   loadError = '';
   menuOpen = false;
+  showDeleteConfirmation = false;
+  isDeleting = false;
   isDirty = false;
   showUnsavedChangesModal = false;
   pendingNavigationUrl: string | null = null;
   allowDeactivate = false;
-  readonly todayLabel = new Date().toLocaleDateString([], {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
 
   journalMode: JournalMode = 'create';
 
@@ -95,7 +94,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
       .debounce(this._autosaveSubject.asObservable(), 800)
       .pipe(
         concatMap((snapshot) => {
-          if (snapshot.revision !== this._revision || !snapshot.title.trim()) {
+          if (this.isDeleting || snapshot.revision !== this._revision || !snapshot.title.trim()) {
             return EMPTY;
           }
 
@@ -157,6 +156,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
           this.loadError = '';
           this.isDirty = false;
           this.menuOpen = false;
+          this.showDeleteConfirmation = false;
 
           if (routeId === null) {
             return of({ kind: 'create' as const });
@@ -231,8 +231,11 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     return countJournalCharacters(this.journalContent);
   }
 
-  get hasTextContent(): boolean {
-    return extractJournalText(this.journalContent).length > 0;
+  get analysisJournalId(): number | null {
+    if (!this.journalId || this.isLoadingEntry || this.isDirty || this.isSaving || this.saveError) {
+      return null;
+    }
+    return extractJournalText(this.journalContent).trim() ? this.journalId : null;
   }
 
   get editorContent(): IJournalDocument {
@@ -255,7 +258,7 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
   }
 
   canDeactivate(): boolean {
-    if (this.isSaving) {
+    if (this.isSaving || this.isDeleting) {
       return false;
     }
 
@@ -283,9 +286,15 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     this.scheduleAutosave();
   }
 
+  onTitleKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    this.editorComponent?.focusStart();
+  }
+
   onTitleInput(event: Event): void {
     const input = event.target;
-    if (input instanceof HTMLInputElement) {
+    if (input instanceof HTMLTextAreaElement) {
       this.journalTitle = input.value;
       this.onTitleChange();
     }
@@ -308,6 +317,38 @@ export class JournalWritePageComponent implements OnInit, PendingChangesComponen
     this.isDirty = true;
     this.pendingNavigationUrl = null;
     this.scheduleAutosave();
+  }
+
+  openDeleteConfirmation(): void {
+    this.menuOpen = false;
+    if (this.journalId && !this.isDeleting) {
+      this.showDeleteConfirmation = true;
+    }
+  }
+
+  confirmDelete(): void {
+    if (!this.showDeleteConfirmation || !this.journalId || this.isSaving || this.isDeleting) return;
+
+    this.isDeleting = true;
+    // Invalidate any pending autosave before it can write to the deleted entry.
+    this._revision += 1;
+    this._journalService.remove(this.journalId)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: () => {
+          this.isDeleting = false;
+          this.showDeleteConfirmation = false;
+          this.isDirty = false;
+          toast.success('Journal entry deleted.');
+          this._router.navigateByUrl('/journal', { replaceUrl: true });
+        },
+        error: () => {
+          this.isDeleting = false;
+          this.showDeleteConfirmation = false;
+          if (this.isDirty) this.scheduleAutosave();
+          toast.error('Unable to delete this entry. Please try again.');
+        },
+      });
   }
 
   toggleMenu(): void {

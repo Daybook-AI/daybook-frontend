@@ -48,13 +48,20 @@
     </a>
   </nav>
 
-  <button type="button" (click)="toggleProfileMenu()"
-    class="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9A441] text-[#171717]"
-    aria-label="Open profile menu">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5">
-      <circle cx="12" cy="8" r="3.5"></circle>
-      <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
-    </svg>
+  <button type="button" (click)="toggleProfileMenu()" aria-label="Open profile menu"
+    [attr.aria-expanded]="isProfileMenuOpen"
+    class="ml-auto flex min-w-0 items-center gap-2 rounded-full md:gap-3">
+    @if (showGreeting && user()?.username; as username) {
+      <span class="flex min-w-0 items-baseline gap-1 whitespace-nowrap text-xs font-medium text-[#AEB0B8] md:max-w-[23vw] md:text-sm">
+        Welcome, <span class="truncate font-semibold text-[#F1EEE8] first-letter:uppercase">{{ username }}</span>
+      </span>
+    }
+    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9A441] text-[#171717]">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5">
+        <circle cx="12" cy="8" r="3.5"></circle>
+        <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+      </svg>
+    </span>
   </button>
 
   @if (isProfileMenuOpen) {

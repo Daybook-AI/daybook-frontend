@@ -6,9 +6,10 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { LucideArrowRight, LucideCalendarDays, LucideChevronRight, LucideSparkles, LucideMaximize2, LucidePenLine } from '@lucide/angular';
 import { Subject, finalize, takeUntil, tap } from 'rxjs';
 
 import {
@@ -20,12 +21,16 @@ import {
 import { IJournalDocument } from '../../../../core/shared/interfaces/journal-document.interface';
 import { JournalService } from '../../../../core/services/journal.service';
 import { RecentsJournalComponent } from '../../components/recents/recents';
+import { InsightService } from '../../../../core/services/insight.service';
+import { IInsightListItem } from '../../../insights/interfaces/insight.interface';
 import { DashboardComponent } from '../../components/dashboard/dashboard';
-import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-journal',
-  imports: [CommonModule, FormsModule, RecentsJournalComponent, DashboardComponent],
+  imports: [
+    CommonModule, FormsModule, RouterLink, RecentsJournalComponent, DashboardComponent,
+    LucideArrowRight, LucideCalendarDays, LucideChevronRight, LucideSparkles, LucideMaximize2, LucidePenLine,
+  ],
   templateUrl: './journal.html',
   styleUrl: './journal.scss',
 })
@@ -34,7 +39,11 @@ export class JournalComponenet implements OnInit, OnDestroy {
   private readonly _journalService = inject(JournalService);
   private readonly _draftService = inject(JournalDraftService);
   private readonly _destroy$ = new Subject<void>();
-  readonly user = inject(AuthService).user;
+
+  private readonly insightService = inject(InsightService);
+  insights: IInsightListItem[] = [];
+  insightsLoading = true;
+  insightsError = false;
 
   @ViewChild(DashboardComponent) dashboard?: DashboardComponent;
 
@@ -53,8 +62,6 @@ export class JournalComponenet implements OnInit, OnDestroy {
 
   saveError = '';
 
-  reflectionPrompt = 'What has been taking up most of your mind lately?';
-
   readonly todayLabel = new Date().toLocaleDateString([], {
     month: 'short',
     day: 'numeric',
@@ -62,6 +69,7 @@ export class JournalComponenet implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.loadInsights();
     const draft = this._draftService.snapshot;
     this.journalTitle = draft.title;
     this.journalContent = draft.content;
@@ -73,6 +81,24 @@ export class JournalComponenet implements OnInit, OnDestroy {
         this.journalTitle = draftState.title;
         this.journalContent = draftState.content;
         this.quickComposerText = extractJournalText(draftState.content);
+      });
+  }
+
+  loadInsights(): void {
+    this.insightsLoading = true;
+    this.insightsError = false;
+    this.insightService
+      .findActive({ page: 1, limit: 3 })
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (response) => {
+          this.insights = response.data;
+          this.insightsLoading = false;
+        },
+        error: () => {
+          this.insightsError = true;
+          this.insightsLoading = false;
+        },
       });
   }
 

@@ -23,6 +23,9 @@ export class DaybookHeaderComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly user = this.authService.user;
+
+  @Input() showGreeting = false;
   @Input() showSidebarToggle = false;
   @Input() sidebarExpanded = false;
   @Output() sidebarToggle = new EventEmitter<void>();

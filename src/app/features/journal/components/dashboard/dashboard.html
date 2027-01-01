@@ -178,39 +178,4 @@
       }
     }
   }
-  <header class="section-header insights-header">
-    <div>
-      <h2>Personal insights</h2>
-      <p>Patterns identified across your journal reflections.</p>
-    </div>
-    <a routerLink="/insights">View all →</a>
-  </header>
-  @if (insightsLoading) {
-    <div class="insight-grid" role="status" aria-label="Loading insights">
-      <span class="sr-only">Loading insights...</span>
-      @for (placeholder of [1, 2, 3]; track placeholder) {
-        <article class="insight-skeleton" aria-hidden="true">
-          <div class="loading-shimmer insight-tag"></div>
-          <div class="loading-shimmer insight-title"></div>
-          <div class="loading-shimmer insight-line"></div>
-          <div class="loading-shimmer insight-line short"></div>
-          <div class="loading-shimmer insight-footer"></div>
-        </article>
-      }
-    </div>
-  } @else if (insightsError) {
-    <div class="state">
-      Unable to load insights. <button type="button" (click)="loadInsights()">Try again</button>
-    </div>
-  } @else if (!insights.length) {
-    <div class="state">
-      Insights appear once enough journal entries have been analyzed to identify meaningful patterns.
-    </div>
-  } @else {
-    <div class="insight-grid">
-      @for (insight of insights; track insight.id) {
-        <app-insight-card [insight]="insight" />
-      }
-    </div>
-  }
 </section>

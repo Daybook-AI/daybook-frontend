@@ -1,6 +1,6 @@
 <div class="app-shell" [class.authenticated]="showAuthenticatedChrome()">
   @if (showDefaultHeader()) {
-  <app-daybook-header></app-daybook-header>
+  <app-daybook-header [showGreeting]="showHomeGreeting()"></app-daybook-header>
   }
 
   <div class="app-route-content">

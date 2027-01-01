@@ -1,21 +1,18 @@
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
   Input,
-  Output,
   signal,
 } from '@angular/core';
 import {
-  LucideChevronDown,
   LucideCircleAlert,
   LucideCircleCheck,
-  LucideClock,
   LucideLoaderCircle,
-  LucideRefreshCw,
   LucideSparkles,
+  LucideX,
 } from '@lucide/angular';
 import { IEntryAnalysis } from '../../interfaces/entry-analysis';
 import { EntryAnalyseService } from '../../../../core/services/entry-analyse.service';
@@ -26,13 +23,12 @@ import { finalize } from 'rxjs';
   selector: 'app-entry-analysis',
   standalone: true,
   imports: [
-    LucideChevronDown,
+    DatePipe,
     LucideCircleAlert,
     LucideCircleCheck,
     LucideLoaderCircle,
-    LucideClock,
-    LucideRefreshCw,
     LucideSparkles,
+    LucideX,
   ],
   templateUrl: './entry-analysis.html',
   styleUrl: './entry-analysis.scss',
@@ -44,27 +40,22 @@ export class EntryAnalysisComponent {
 
   @Input({ required: true }) journalId!: number;
 
-  analysis: IEntryAnalysis | null = null;
-  expanded = signal<boolean>(false);
-  isOutdated = signal<boolean>(false);
-  isAnalyzing = signal<boolean>(false);
-  error: string | null = null;
+  readonly analysis = signal<IEntryAnalysis | null>(null);
+  readonly isAnalyzing = signal(false);
+  readonly error = signal('');
+  readonly canRetry = signal(false);
 
-  toggleExpanded(): void {
-    this.expanded.update(value => !value);
-
-    if (this.expanded() === true) {
-      this.regenerateAnalysis();
-    }
+  openAnalysis(dialog: HTMLDialogElement): void {
+    if (!this.journalId || dialog.open) return;
+    dialog.showModal();
+    if (!this.analysis() && !this.error()) this.requestAnalysis();
   }
 
-  regenerateAnalysis(): void {
-    if (this.isAnalyzing()) {
-      return;
-    }
-
+  requestAnalysis(): void {
+    if (!this.journalId || this.isAnalyzing()) return;
     this.isAnalyzing.set(true);
-    this.error = null;
+    this.error.set('');
+    this.canRetry.set(false);
 
     this._entryAnalysisService
       .generateAnalysis(this.journalId)
@@ -73,32 +64,14 @@ export class EntryAnalysisComponent {
         finalize(() => this.isAnalyzing.set(false)),
       )
       .subscribe({
-        next: (res) => {
-          this.analysis = res.data;
-          this.isOutdated.set(false);
+        next: ({ data }) => {
+          this.analysis.set(data ?? null);
+          if (!data) this.error.set('Write something in your entry before analysing it.');
         },
-        error: (err) => {
-          console.error('Entry analysis failed:', err);
-          this.error = 'Failed to analyse your entry. Please try again.';
+        error: () => {
+          this.error.set('Failed to analyse your entry. Please try again.');
+          this.canRetry.set(true);
         },
       });
-  }
-
-  get formattedCreatedAt(): string {
-    if (!this.analysis?.createdAt) {
-      return '';
-    }
-
-    const date = new Date(this.analysis.createdAt);
-
-    if (Number.isNaN(date.getTime())) {
-      return '';
-    }
-
-    return new Intl.DateTimeFormat('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(date);
   }
 }
