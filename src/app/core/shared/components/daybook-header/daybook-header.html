@@ -35,22 +35,22 @@
   <nav class="hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="Main navigation">
     <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page"
-      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      class="rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
       HOME
     </a>
     <a routerLink="/journal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
       ariaCurrentWhenActive="page"
-      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      class="rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
       JOURNAL
     </a>
     <a routerLink="/chat" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
       ariaCurrentWhenActive="page"
-      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      class="rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
       CHAT
     </a>
     <a routerLink="/insights" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
       ariaCurrentWhenActive="page"
-      class="rounded-lg px-3 py-2 text-[9px] font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
+      class="rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-[#9A9DA5] transition-colors hover:text-[#D9A441]">
       INSIGHTS
     </a>
   </nav>
@@ -72,11 +72,20 @@
   </button>
 
   @if (isProfileMenuOpen) {
-  <div class="absolute right-4 top-full z-40 rounded-xl border border-[#2A2E37] bg-[#1A1C22] p-2 shadow-xl">
+  <div class="absolute right-4 top-full z-50 flex w-64 max-w-[90vw] flex-col rounded-2xl border border-[#454952] bg-[#24272E] p-2 text-[#F4F1EA] shadow-2xl">
+    <div class="mb-1 border-b border-[#41454F] px-4 py-3">
+      <p class="break-words text-base font-semibold">{{ user()?.username || 'Your account' }}</p>
+      <p class="break-all text-sm text-[#C0C3CB]">{{ user()?.email }}</p>
+    </div>
+    <a routerLink="/settings" (click)="isProfileMenuOpen = false"
+      class="rounded-lg px-4 py-3 text-base font-medium text-[#F4F1EA] hover:bg-[#343842] focus-visible:outline focus-visible:outline-[#D9A441]">
+      Account settings
+    </a>
     <button type="button" (click)="logout()" [disabled]="isLoggingOut"
-      class="rounded-lg px-4 py-2 text-sm hover:bg-[#272A31]">
+      class="rounded-lg px-4 py-3 text-left text-base text-[#F4F1EA] hover:bg-[#343842] focus-visible:outline focus-visible:outline-[#D9A441]">
       {{ isLoggingOut ? 'Logging out...' : 'Log out' }}
     </button>
   </div>
   }
 </header>
+
