@@ -1,5 +1,16 @@
 # DaybookFrontend
 
+## Demo account
+
+Use the shared demo account on the configured development environment.
+
+| Field | Value |
+| --- | --- |
+| Email | `daybook-demo-mycsywxp@example.com` |
+| Password | `73113bfdba65cb2eaA1!` |
+
+The account contains 28 synthetic journals, four active insights and two resolved insights. Demo analyses and insights include curated fixtures. Use this account only for review and avoid adding private information.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.0.
 
 ## Development server

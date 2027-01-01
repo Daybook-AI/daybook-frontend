@@ -1,5 +1,5 @@
 
-import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,6 +54,7 @@ interface IJournalListEntry extends IJournalViewEntry {
     LucideTrash,
   ],
   templateUrl: './all-journals.html',
+  styleUrl: './all-journals.scss',
 })
 export class AllJournalsComponent implements OnInit {
   private readonly _journalService = inject(JournalService);
@@ -70,8 +71,13 @@ export class AllJournalsComponent implements OnInit {
 
   pageSize = 10;
 
-  showDateFilter = false;
-  showTagFilter = false;
+  filtersExpanded = false;
+
+  get activeFilterCount(): number {
+    return Number(this.selectedMood !== 'All') +
+      Number(this.selectedTag !== 'All') +
+      Number(Boolean(this.appliedDateFrom || this.appliedDateTo));
+  }
 
   dateFrom = '';
   dateTo = '';
@@ -161,6 +167,7 @@ export class AllJournalsComponent implements OnInit {
       entry.tags.map((tag) => tag.replace(/^#/, '')),
     );
 
+    if (this.selectedTag !== 'All') tags.push(this.selectedTag);
     return ['All', ...new Set(tags).values()];
   }
 
@@ -247,11 +254,40 @@ export class AllJournalsComponent implements OnInit {
   }
 
   openMenuEntryId: number | null = null;
+  private menuTrigger: HTMLElement | null = null;
+
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: PointerEvent): void {
+    if (this.openMenuEntryId !== null && event.target instanceof Element &&
+        !event.target.closest('[data-entry-actions]')) {
+      this.openMenuEntryId = null;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onMenuEscape(): void {
+    if (this.openMenuEntryId === null) return;
+    this.openMenuEntryId = null;
+    this.menuTrigger?.focus();
+  }
 
   openEntryMenu(entry: IJournalViewEntry, event: Event): void {
     event.stopPropagation();
+    this.menuTrigger = event.currentTarget as HTMLElement;
     this.openMenuEntryId =
       this.openMenuEntryId === entry.id ? null : entry.id;
+  }
+
+  onMenuKeydown(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const items = Array.from((event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+    if (!items.length) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 :
+      event.key === 'ArrowDown' ? (current + 1) % items.length :
+      (current <= 0 ? items.length - 1 : current - 1);
+    items[index].focus();
   }
 
   onArticleKeydown(entry: IJournalViewEntry, event: KeyboardEvent): void {
@@ -295,29 +331,43 @@ export class AllJournalsComponent implements OnInit {
     event.stopPropagation();
     this.openMenuEntryId = null;
 
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    if (!printWindow) {
-      toast.warning('Allow pop-ups to export this entry as a PDF.');
-      return;
-    }
-
     this._journalService.findOne(entry.id)
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
-        next: (journal) => {
-          const content = extractJournalText(journal.data.content);
-          printWindow.document.open();
-          printWindow.document.write(
-            this._createPrintableDocument(journal.data.title, content),
-          );
-          printWindow.document.close();
-          window.setTimeout(() => {
-            printWindow.focus();
-            printWindow.print();
-          }, 250);
+        next: async (journal) => {
+          try {
+            const { jsPDF } = await import('jspdf');
+            const pdf = new jsPDF();
+            const margin = 18;
+            const width = pdf.internal.pageSize.getWidth() - margin * 2;
+            const bottom = pdf.internal.pageSize.getHeight() - margin;
+            let y = margin;
+            const writeLines = (text: string, lineHeight: number) => {
+              const lines: string[] = pdf.splitTextToSize(text, width);
+              for (const line of lines) {
+                if (y + lineHeight > bottom) {
+                  pdf.addPage();
+                  y = margin;
+                }
+                pdf.text(line, margin, y);
+                y += lineHeight;
+              }
+            };
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(18);
+            writeLines(journal.data.title, 8);
+            y += 6;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(11);
+            writeLines(extractJournalText(journal.data.content), 5.5);
+            const filename = journal.data.title.trim().replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'journal-entry';
+            pdf.save(filename + '.pdf');
+            toast.success('PDF downloaded.');
+          } catch {
+            toast.error('Unable to export this entry as a PDF.');
+          }
         },
         error: () => {
-          printWindow.close();
           toast.error('Unable to load this entry. Please try again.');
         },
       });
@@ -345,7 +395,6 @@ export class AllJournalsComponent implements OnInit {
     this.appliedDateTo = this.dateTo;
 
     this.currentPage = 1;
-    this.showDateFilter = false;
     this.loadEntries();
   }
 
@@ -356,13 +405,11 @@ export class AllJournalsComponent implements OnInit {
     this.appliedDateTo = '';
 
     this.currentPage = 1;
-    this.showDateFilter = false;
     this.loadEntries();
   }
 
   selectTag(tag: string): void {
     this.selectedTag = tag;
-    this.showTagFilter = false;
     this.currentPage = 1;
     this.loadEntries();
   }
@@ -390,8 +437,6 @@ export class AllJournalsComponent implements OnInit {
     this.selectedSort = 'desc';
 
     this.currentPage = 1;
-    this.showDateFilter = false;
-    this.showTagFilter = false;
     this._searchSubject.next('');
     this.loadEntries();
   }
@@ -443,39 +488,6 @@ export class AllJournalsComponent implements OnInit {
           toast.error('Unable to delete this entry. Please try again.');
         },
       });
-  }
-
-  private _createPrintableDocument(title: string, content: string): string {
-    const escapeHtml = (value: string) =>
-      value.replace(/[&<>"']/g, (character) => {
-        const entities: Record<string, string> = {
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-        };
-
-        return entities[character];
-      });
-
-    return `<!doctype html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <title>${escapeHtml(title)}</title>
-          <style>
-            body { max-width: 720px; margin: 48px auto; padding: 0 24px; color: #222; font: 16px/1.7 Arial, sans-serif; }
-            h1 { margin-bottom: 24px; font-size: 28px; }
-            main { white-space: pre-wrap; overflow-wrap: anywhere; }
-            @media print { body { margin: 0 auto; } }
-          </style>
-        </head>
-        <body>
-          <h1>${escapeHtml(title)}</h1>
-          <main>${escapeHtml(content)}</main>
-        </body>
-      </html>`;
   }
 
   private _normalizeCurrentPage(): void {

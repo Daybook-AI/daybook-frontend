@@ -1,10 +1,10 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgxSonnerToaster } from 'ngx-sonner';
 import { catchError, EMPTY, filter, merge, switchMap, timer } from 'rxjs';
-import { LucideCircleAlert, LucideX } from '@lucide/angular';
+import { LucideCircleAlert } from '@lucide/angular';
 
 import { BottomNavigationComponent } from './core/shared/components/bottom-navigation/bottom-navigation';
 import { DaybookHeaderComponent } from './core/shared/components/daybook-header/daybook-header';
@@ -19,7 +19,6 @@ import { ChatService } from './core/services/chat.service';
     DaybookHeaderComponent,
     BottomNavigationComponent,
     LucideCircleAlert,
-    LucideX,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -34,9 +33,32 @@ export class App {
   readonly showDefaultHeader = signal(false);
   readonly showHomeGreeting = signal(false);
   readonly aiUnavailable = signal(false);
-  readonly aiWarningDismissed = signal(false);
+  readonly aiStatusOpen = signal(false);
+  private statusTimer?: ReturnType<typeof setTimeout>;
+
+  @HostListener('document:pointerdown', ['$event'])
+  onPointerDown(event: PointerEvent): void {
+    if (this.aiStatusOpen() && event.target instanceof Element && !event.target.closest('.ai-status')) {
+      this.closeAiStatus();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeAiStatus(): void {
+    clearTimeout(this.statusTimer);
+    this.aiStatusOpen.set(false);
+  }
+
+  toggleAiStatus(): void {
+    clearTimeout(this.statusTimer);
+    this.aiStatusOpen.update(open => !open);
+    if (this.aiStatusOpen()) {
+      this.statusTimer = setTimeout(() => this.aiStatusOpen.set(false), 5000);
+    }
+  }
 
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.statusTimer));
     merge(timer(0, 30_000), this.chatService.generationStatusChanged$).pipe(
       switchMap(() => this.http.get<{ available: boolean }>(`${AppConstants.domain}/health/ai`).pipe(
         catchError(() => EMPTY),
@@ -45,7 +67,8 @@ export class App {
     ).subscribe(({ available }) => {
       if (available === true) {
         this.aiUnavailable.set(false);
-        this.aiWarningDismissed.set(false);
+        this.aiStatusOpen.set(false);
+        clearTimeout(this.statusTimer);
       } else if (available === false) {
         this.aiUnavailable.set(true);
       }
