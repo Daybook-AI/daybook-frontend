@@ -132,6 +132,14 @@ export class ChatPageComponent implements OnInit {
       )
       .subscribe({
         next: (event) => {
+          if (event.event === 'title') {
+            const incoming = event.data.conversation;
+            const current = this.conversations().find(item => item.id === incoming.id);
+            if (current?.title === 'New Chat') {
+              this.upsertConversation({ ...incoming, updatedAt: new Date(incoming.updatedAt) });
+            }
+            return;
+          }
           if (viewVersion !== this._viewVersion || requestId !== this._sendRequestId) {
             return;
           }
@@ -162,16 +170,8 @@ export class ChatPageComponent implements OnInit {
             return;
           }
 
-          if (event.event === 'title') {
-            const conv = {
-              ...event.data.conversation,
-              updatedAt: new Date(event.data.conversation.updatedAt),
-            };
-            this.upsertConversation(conv);
-            return;
-          }
-
           if (event.event === 'done') {
+            this.isGenerating.set(false);
             this.flushStreamBuffer(true);
             const conv = {
               ...event.data.conversation,
