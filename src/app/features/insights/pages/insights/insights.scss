@@ -172,6 +172,16 @@
 }
 .history-link:hover { background: #202329; }
 .insight-toolbar { margin-bottom: 1rem; }
+.generation-notice {
+  margin-bottom: 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid #685331;
+  border-radius: .75rem;
+  background: #252119;
+  color: #f0ce8a;
+  font-size: .875rem;
+}
+.generation-notice p { margin: .35rem 0 0; color: #d0c5b0; line-height: 1.5; }
 .result-count { font-size: .875rem; color: #b4b7c0; }
 .category-filter { gap: .6rem; color: #b4b7c0; font-size: .875rem; }
 .category-select { width: auto; min-width: 10rem; border-radius: .65rem; font-size: .875rem; }

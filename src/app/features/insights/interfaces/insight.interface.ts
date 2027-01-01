@@ -42,6 +42,14 @@ export type InsightCategory =
 
 export type InsightStatus = 'ACTIVE' | 'RESOLVED';
 
+export interface IInsightGenerationState {
+  id: number;
+  status: 'PENDING' | 'PROCESSING' | 'RETRYING' | 'COMPLETED' | 'FAILED';
+  attemptCount: number;
+  maxAttempts: number;
+  nextRetryAt: string | null;
+}
+
 export interface IInsightListItem {
   id: number;
   title: string;

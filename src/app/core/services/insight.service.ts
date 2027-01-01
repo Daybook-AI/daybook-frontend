@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { AppConstants } from '../constants/app.constants';
 import {
   IInsightDetail,
+  IInsightGenerationState,
   IInsightEvidence,
   IInsightListItem,
   IInsightPaginatedResponse,
@@ -22,6 +23,10 @@ export interface IInsightQuery {
 export class InsightService {
   private readonly http = inject(HttpClient);
   private readonly api = `${AppConstants.domain}/insights`;
+
+  generationState(): Observable<IInsightGenerationState | null> {
+    return this.http.get<IInsightGenerationState | null>(`${this.api}/generation-status`);
+  }
 
   findActive(query: IInsightQuery): Observable<IInsightPaginatedResponse<IInsightListItem>> {
     return this.http.get<IInsightPaginatedResponse<IInsightListItem>>(this.api, {
