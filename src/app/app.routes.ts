@@ -5,6 +5,17 @@ import { pendingChangesGuard } from './core/guards/pending-changes.guard';
 
 export const routes: Routes = [
     {
+        path: 'auth/reset-password',
+        loadComponent: () => import('./features/auth/pages/reset-password/reset-password')
+            .then(m => m.ResetPasswordComponent)
+    },
+    {
+        path: 'settings',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/settings/account-settings')
+            .then(m => m.AccountSettingsComponent)
+    },
+    {
         path: 'auth',
         canActivate: [guestGuard],
         children: [
@@ -30,12 +41,6 @@ export const routes: Routes = [
                         .then(m => m.LoginComponent)
             },
 
-            {
-                path: 'reset-password',
-                loadComponent: () =>
-                    import('../app/features/auth/pages/reset-password/reset-password')
-                        .then(m => m.ResetPasswordComponent)
-            }
 
         ]
     },

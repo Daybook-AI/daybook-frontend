@@ -92,6 +92,12 @@ export class AuthService {
         );
     }
 
+    deleteAccount(password: string): Observable<IApiResponse> {
+        return this._httpClient.delete<IApiResponse>(`${this._api}/account`, { body: { password } }).pipe(
+            tap(() => this.clearSession()),
+        );
+    }
+
     resetPassword(token: string, password: string): Observable<IApiResponse> {
         return this._httpClient.post<IApiResponse>(
             `${this._api}/change-password`,
