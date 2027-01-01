@@ -8,7 +8,7 @@ import { IApiResponse } from '../../features/auth/interfaces/auth.interface';
 import { IEntryAnalysis } from '../../features/entry-analysis/interfaces/entry-analysis';
 import { EntryAnalyseService } from './entry-analyse.service';
 
-fdescribe('EntryAnalyseService', () => {
+describe('EntryAnalyseService', () => {
   let service: EntryAnalyseService;
   let httpTesting: HttpTestingController;
 
