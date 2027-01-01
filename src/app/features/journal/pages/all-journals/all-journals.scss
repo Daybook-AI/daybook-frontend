@@ -1,0 +1,104 @@
+:host { display: block; min-height: 100%; background: #0f1115; }
+.journal-library {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+  padding: 2rem 0 3rem;
+}
+.library-header { margin-bottom: 1.5rem; }
+.library-title { margin: 0; font: 500 clamp(2rem, 4vw, 2.75rem)/1.15 Georgia, serif; }
+.library-subtitle { margin: .5rem 0 0; color: #b4b7c0; font-size: 1rem; line-height: 1.6; }
+.library-search { margin-bottom: 1rem; }
+.library-search label { height: 48px; border-radius: .75rem; }
+.library-search input { font-size: 1rem; min-width: 0; }
+.filter-section { margin-bottom: .25rem; }
+.filter-toolbar, .filter-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.filter-toolbar { border-bottom: 1px solid #292c34; padding-bottom: .75rem; }
+.filter-toggle, .sort-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 40px;
+  padding: .5rem .8rem;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  color: #c5c8d0;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.filter-toggle { border-color: #343842; background: #191b20; color: #f4f1ea; }
+.sort-toggle { font-weight: 500; }
+.filter-toggle:hover, .sort-toggle:hover { background: #24272e; color: #f4f1ea; }
+.filter-toggle svg, .sort-toggle svg { width: 18px; height: 18px; color: #a9adb7; }
+.filter-toggle .filter-chevron { width: 15px; height: 15px; transition: transform 150ms ease; }
+.filter-chevron.expanded { transform: rotate(180deg); }
+.filter-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #392e1d;
+  color: #e8b653;
+  font-size: .75rem;
+}
+.filter-panel {
+  margin-top: .75rem;
+  padding: 1rem;
+  border: 1px solid #30333b;
+  border-radius: .85rem;
+  background: #191b20;
+}
+.filter-panel[hidden] { display: none; }
+.filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .85rem;
+}
+.filter-fields label { display: grid; gap: .4rem; min-width: 0; color: #b4b7c0; font-size: .8rem; }
+.filter-fields input, .filter-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: .5rem .65rem;
+  border: 1px solid #363a44;
+  border-radius: .5rem;
+  background: #121419;
+  color: #f4f1ea;
+  color-scheme: dark;
+  font-size: .875rem;
+}
+.filter-panel-actions { margin-top: 1rem; }
+.reset-filters { color: #b4b7c0; font-size: .875rem; }
+.apply-dates { padding: .55rem .8rem; border-radius: .5rem; background: #d9a441; color: #171717; font-size: .875rem; font-weight: 600; }
+.apply-dates:disabled { opacity: .5; }
+.filter-error { color: #fca5a5; font-size: .8rem; margin-top: .5rem; }
+.filter-section :focus-visible { outline: 2px solid #d9a441; outline-offset: 3px; }
+.library-entry:focus-visible, .library-search:focus-within {
+  outline: 2px solid #d9a441;
+  outline-offset: 3px;
+}
+.library-entries { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.library-entry { margin: 0; padding: 1.15rem; border-radius: .9rem; min-width: 0; }
+.library-entry h3 { font-size: 1.125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.library-entry > p { font-size: .9375rem; line-height: 1.65; margin-top: .6rem; }
+.library-entry > div:last-child > span, .library-entry > div:last-child > div span { font-size: .75rem; }
+@media (prefers-reduced-motion: reduce) {
+  .filter-toggle .filter-chevron { transition: none; }
+}
+.library-entry button[aria-label="Entry actions"] { width: 36px; height: 36px; }
+.journal-library section > div:first-child h2 { font-size: .875rem; }
+.journal-library section > div:first-child > span { font-size: .75rem; color: #a9adb7; }
+@media (min-width: 850px) {
+  .library-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-entries:has(> .library-entry:only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .journal-library { width: calc(100% - 1.5rem); padding-top: 1.25rem; }
+  .library-entry { padding: 1rem; }
+}

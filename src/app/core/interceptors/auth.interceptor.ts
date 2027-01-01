@@ -57,6 +57,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 function _isAuthEndpoint(url: string): boolean {
-    return ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
+    return ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/forgot-password', '/auth/change-password', '/auth/account']
         .some((endpoint) => url.includes(endpoint));
 }

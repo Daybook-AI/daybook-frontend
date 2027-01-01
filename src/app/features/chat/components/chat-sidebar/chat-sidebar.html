@@ -43,9 +43,6 @@
 
             <span>New Chat</span>
 
-            <svg class="new-chat-trailing-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-            </svg>
         </button>
 
         <!-- Search -->
@@ -97,10 +94,6 @@
                 <button type="button" class="conversation-select" [attr.aria-current]="
                     conversation.id === activeConversationId ? 'page' : null
                   " [attr.aria-label]="'Open ' + conversation.title" (click)="onSelectConversation(conversation)">
-                    <svg class="conversation-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 5h16v12H9l-5 3z" />
-                    </svg>
-
                     <span class="conversation-title">
                         {{ conversation.title }}
                     </span>

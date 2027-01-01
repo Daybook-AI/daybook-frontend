@@ -23,7 +23,9 @@
         <svg lucideCircleAlert aria-hidden="true"></svg>
         <span>{{ error() }}</span>
         @if (canRetry()) {
-          <button type="button" (click)="requestAnalysis()">Try again</button>
+          <button type="button" [disabled]="retrySeconds() > 0" (click)="requestAnalysis()">
+            {{ retrySeconds() > 0 ? 'Try again in ' + retrySeconds() + 's' : 'Try again' }}
+          </button>
         }
       </div>
     } @else if (analysis(); as result) {

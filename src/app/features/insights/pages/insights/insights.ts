@@ -4,12 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, finalize, timer } from 'rxjs';
 
 import { InsightService } from '../../../../core/services/insight.service';
 import { InsightCardComponent } from '../../components/insight-card/insight-card';
 import {
   IInsightCategoryOption,
+  IInsightGenerationState,
   IInsightListItem,
   IInsightPaginationMeta,
   InsightCategory,
@@ -39,9 +40,22 @@ export class InsightsPageComponent implements OnInit {
   readonly pageSize = 20;
   isLoading = true;
   errorMessage = '';
+  generationState: IInsightGenerationState | null = null;
+  private generationStateLoaded = false;
 
   ngOnInit(): void {
     this.loadInsights();
+    timer(0, 10_000).pipe(
+      exhaustMap(() => this.insightService.generationState().pipe(catchError(() => EMPTY))),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(state => {
+      const previous = this.generationState;
+      this.generationState = state;
+      if (this.generationStateLoaded && state?.status === 'COMPLETED' && (previous?.id !== state.id || previous.status !== 'COMPLETED')) {
+        this.loadInsights();
+      }
+      this.generationStateLoaded = true;
+    });
   }
 
   loadInsights(): void {

@@ -3,7 +3,9 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
   Output,
+  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,8 +19,10 @@ const MAX_MESSAGE_LENGTH = 10_000;
   templateUrl: './chat-message-composer.html',
   styleUrl: './chat-message-composer.scss',
 })
-export class ChatMessageComposerComponent {
+export class ChatMessageComposerComponent implements OnChanges {
   @Input() isGenerating = false;
+  @Input() retrySeconds = 0;
+  @Input() restoredDraft: { content: string } | null = null;
   readonly maxMessageLength = MAX_MESSAGE_LENGTH;
 
   @Output() sendMessage = new EventEmitter<string>();
@@ -30,7 +34,14 @@ export class ChatMessageComposerComponent {
   draft = '';
 
   get canSend(): boolean {
-    return this.draft.trim().length > 0 && !this.isGenerating;
+    return this.draft.trim().length > 0 && !this.isGenerating && this.retrySeconds === 0;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['restoredDraft'] && this.restoredDraft) {
+      const previous = this.draft.trim();
+      this.draft = previous ? this.restoredDraft.content + '\n' + previous : this.restoredDraft.content;
+    }
   }
 
   onInput(): void {
@@ -58,7 +69,7 @@ export class ChatMessageComposerComponent {
   submitMessage(): void {
     const content = this.draft.slice(0, MAX_MESSAGE_LENGTH).trim();
 
-    if (!content || this.isGenerating) {
+    if (!content || this.isGenerating || this.retrySeconds > 0) {
       return;
     }
 

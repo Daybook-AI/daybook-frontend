@@ -40,7 +40,8 @@
             </div>
             }
 
-            <app-chat-message-composer [isGenerating]="isGenerating" (sendMessage)="onSendMessage($event)"
+            <app-chat-message-composer [isGenerating]="isGenerating" [retrySeconds]="retrySeconds"
+                [restoredDraft]="restoredDraft" (sendMessage)="onSendMessage($event)"
                 (stopGeneration)="onStopGeneration()" />
 
             <p class="disclaimer">

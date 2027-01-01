@@ -1,28 +1,28 @@
 <main class="insights-page bg-[#0F1115] py-4 text-[#F4F1EA]">
-  <div class="mx-auto w-full max-w-3xl px-5">
-    <section class="mb-5 mt-2">
-      <p class="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#D9A441]">✦ Your patterns</p>
-      <h1 class="insights-serif text-[27px] leading-tight tracking-tight">Insights</h1>
-      <p class="mt-2 text-xs text-[#9A9DA5]">
+  <div class="insights-container">
+    <header class="insights-intro">
+      <div>
+      <p class="page-eyebrow">Your patterns</p>
+      <h1 class="insights-serif">Insights</h1>
+      <p class="page-description">
         Patterns, progress, and changes discovered across your journal history.
       </p>
-    </section>
-
-    <div class="mb-4 flex items-center justify-between gap-3">
+      </div>
       <a routerLink="/insights/history" class="history-link">
         Insight history
         <span aria-hidden="true">→</span>
       </a>
+    </header>
 
+    <div class="insight-toolbar">
       @if (meta) {
-        <span class="text-[10px] text-[#777B85]">
+        <span class="result-count">
           {{ meta.total }} active {{ meta.total === 1 ? 'insight' : 'insights' }}
         </span>
       }
-    </div>
-
     @if (insights.length > 0) {
-      <div class="category-filter mb-4" aria-label="Filter insights by category">
+      <label class="category-filter">
+        <span>Category</span>
         <select
           [(ngModel)]="selectedCategory"
           (ngModelChange)="changeCategory($event)"
@@ -33,7 +33,29 @@
             <option [ngValue]="option.value">{{ option.label }}</option>
           }
         </select>
-      </div>
+      </label>
+    }
+    </div>
+
+    @if (generationState; as run) {
+      @if (run.status === 'RETRYING' || run.status === 'PENDING' || run.status === 'PROCESSING' || run.status === 'FAILED') {
+        <section class="generation-notice" role="status" aria-live="polite">
+          @if (run.status === 'RETRYING') {
+            <strong>Insight generation will retry</strong>
+            <p>
+              We’ll try again automatically
+              @if (run.nextRetryAt) { <span>at {{ run.nextRetryAt | date:'short' }}</span> }.
+              Attempt {{ run.attemptCount }} of {{ run.maxAttempts }}.
+            </p>
+          } @else if (run.status === 'FAILED') {
+            <strong>Insight generation could not finish</strong>
+            <p>Your existing insights are still available. New journal analysis may trigger another attempt.</p>
+          } @else {
+            <strong>Preparing your insights</strong>
+            <p>We’re analyzing your journal patterns. This page will update automatically.</p>
+          }
+        </section>
+      }
     }
 
     @if (isLoading) {
