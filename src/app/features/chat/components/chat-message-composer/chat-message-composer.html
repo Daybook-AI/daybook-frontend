@@ -1,4 +1,9 @@
 <form class="composer" (ngSubmit)="submitMessage()">
+    @if (retrySeconds > 0) {
+    <p class="rate-limit-message" role="status">
+        Message limit reached. You can send again in <span aria-live="off">{{ retrySeconds }}s</span>.
+    </p>
+    }
     <label class="sr-only" for="chat-message-input">
         Write your message
     </label>

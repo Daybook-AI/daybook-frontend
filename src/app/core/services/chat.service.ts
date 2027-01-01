@@ -6,6 +6,13 @@ import { AuthService } from "./auth.service";
 import { IChatConversation, IChatStreamEvent, IChatThreadResponse } from "../../features/chat/interfaces/chat-message.interface";
 import { IApiResponse } from "../../features/auth/interfaces/auth.interface";
 
+export class ChatRateLimitError extends Error {
+    constructor(readonly retryAfterSeconds: number) {
+        super('You have reached the chat request limit.');
+        this.name = 'ChatRateLimitError';
+    }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ChatService {
     private readonly _httpClient = inject(HttpClient);
@@ -61,6 +68,19 @@ export class ChatService {
                     response = await openStream();
                 }
 
+                if (response.status === 429) {
+                    const header = Number(response.headers.get('Retry-After'));
+                    let seconds = Number.isFinite(header) && header > 0 ? header : 0;
+                    if (!seconds) {
+                        try {
+                            const body = await response.json();
+                            seconds = Number(body.retryAfter);
+                        } catch { /* Use the default window if no retry time was supplied. */ }
+                    }
+                    throw new ChatRateLimitError(
+                        Number.isFinite(seconds) && seconds > 0 ? Math.min(3600, Math.ceil(seconds)) : 60,
+                    );
+                }
                 if (!response.ok || !response.body) {
                     let message = 'Unable to send your message right now.';
                     try {

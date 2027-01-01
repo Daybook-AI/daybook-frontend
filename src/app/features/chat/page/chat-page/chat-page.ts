@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, Subscription } from 'rxjs';
 import { toast } from 'ngx-sonner';
 
-import { ChatService } from '../../../../core/services/chat.service';
+import { ChatRateLimitError, ChatService } from '../../../../core/services/chat.service';
 import { ChatWorkspaceComponent } from '../../components/chat-workspace/chat-workspace';
 import {
   IChatConversation,
@@ -36,6 +36,8 @@ export class ChatPageComponent implements OnInit {
   readonly activeConversationId = signal<number | null>(null);
   readonly messages = signal<IChatMessage[]>([]);
   readonly isGenerating = signal(false);
+  readonly retrySeconds = signal(0);
+  readonly restoredDraft = signal<{ content: string } | null>(null);
   readonly isLoadingConversation = signal(false);
   readonly isLoadingConversations = signal(false);
 
@@ -48,6 +50,22 @@ export class ChatPageComponent implements OnInit {
   private _streamBuffer = '';
   private _streamRafId: number | null = null;
   private _activeAssistantPlaceholderId: number | null = null;
+  private _retryTimer: ReturnType<typeof setInterval> | undefined;
+
+  constructor() {
+    this._destroyRef.onDestroy(() => clearInterval(this._retryTimer));
+  }
+
+  private startRetryCountdown(seconds: number): void {
+    clearInterval(this._retryTimer);
+    const deadline = Date.now() + seconds * 1000;
+    this.retrySeconds.set(seconds);
+    this._retryTimer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      this.retrySeconds.set(remaining);
+      if (!remaining) clearInterval(this._retryTimer);
+    }, 250);
+  }
 
   ngOnInit(): void {
     this.loadConversations();
@@ -80,7 +98,7 @@ export class ChatPageComponent implements OnInit {
 
   onSendMessage(content: string): void {
     const text = content.trim();
-    if (!text || this.isGenerating()) {
+    if (!text || this.isGenerating() || this.retrySeconds() > 0) {
       return;
     }
 
@@ -203,6 +221,14 @@ export class ChatPageComponent implements OnInit {
             return;
           }
           this.cancelStreamTimers();
+          if (err instanceof ChatRateLimitError) {
+            this.messages.update(items => items.filter(item =>
+              item.id !== optimisticUserId && item.id !== optimisticAssistantId,
+            ));
+            this.restoredDraft.set({ content: text });
+            this.startRetryCountdown(err.retryAfterSeconds);
+            return;
+          }
           this.removeEmptyPlaceholder(optimisticAssistantId);
           this.markMessageFailed(currentUserMessageId, viewVersion);
           const msg =

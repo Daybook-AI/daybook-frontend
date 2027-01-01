@@ -36,6 +36,8 @@ export class ChatWorkspaceComponent
   implements AfterViewChecked, OnChanges {
   @Input() messages: IChatMessage[] = [];
   @Input() isGenerating = false;
+  @Input() retrySeconds = 0;
+  @Input() restoredDraft: { content: string } | null = null;
   @Input() isLoadingConversation = false;
   @Input() isLoadingConversations = false;
   @Input() conversations: IChatConversation[] = [];

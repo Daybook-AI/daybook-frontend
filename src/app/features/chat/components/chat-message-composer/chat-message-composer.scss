@@ -146,3 +146,8 @@ textarea {
         height: 32px;
     }
 }
+.rate-limit-message {
+    margin: 0 0 0.5rem;
+    color: var(--color-text-secondary, #d5a54a);
+    font-size: 0.875rem;
+}
