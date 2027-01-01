@@ -2,6 +2,8 @@ import {
   Component,
   DestroyRef,
   EventEmitter,
+  ElementRef,
+  HostListener,
   inject,
   Input,
   Output,
@@ -22,6 +24,7 @@ export class DaybookHeaderComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly element = inject(ElementRef<HTMLElement>);
 
   readonly user = this.authService.user;
 
@@ -35,6 +38,21 @@ export class DaybookHeaderComponent {
 
   toggleProfileMenu(): void {
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeProfileOnOutsideClick(event: MouseEvent): void {
+    if (event.target instanceof Node && !this.element.nativeElement.contains(event.target)) {
+      this.isProfileMenuOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeProfileOnEscape(): void {
+    if (this.isProfileMenuOpen) {
+      this.isProfileMenuOpen = false;
+      (this.element.nativeElement.querySelector('[aria-label="Open profile menu"]') as HTMLButtonElement | null)?.focus();
+    }
   }
 
   logout(): void {
