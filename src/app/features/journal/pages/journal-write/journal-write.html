@@ -2,16 +2,14 @@
   <header class="writing-header">
     <app-go-back (backClick)="backToJournal()"></app-go-back>
 
-    <div class="header-copy">
-      <p class="eyebrow">DAYBOOK · JOURNAL</p>
-      <h1>{{ journalTitle || 'New entry' }}</h1>
-    </div>
+    <span class="draft-status" aria-live="polite">
+      {{ isSaving ? 'Saving' : isDirty ? 'Unsaved changes' : journalId === null ? 'Saved draft' : 'Saved' }}
+    </span>
 
     <div class="header-meta">
-      <span class="draft-status" aria-live="polite">
-        <span class="status-dot"></span>
-        {{ isSaving ? 'Saving' : isDirty ? 'Unsaved changes' : journalId === null ? 'Saved draft' : 'Saved' }}
-      </span>
+      @if (analysisJournalId; as id) {
+      <app-entry-analysis [journalId]="id"></app-entry-analysis>
+      }
 
       <div class="menu-wrap">
         <button type="button" class="editor-icon-button" (click)="toggleMenu()" aria-label="Open entry actions"
@@ -31,6 +29,10 @@
           <button type="button" role="menuitem" (click)="clearFormatting()">Clear formatting</button>
           @if (journalMode === 'create') {
           <button type="button" role="menuitem" (click)="discardDraft()">Discard draft</button>
+          } @else if (journalId && isJournalReady && !isLoadingEntry && !loadError) {
+          <button type="button" role="menuitem" class="delete-entry" (click)="openDeleteConfirmation()">
+            Delete entry
+          </button>
           }
         </div>
         }
@@ -38,22 +40,12 @@
     </div>
   </header>
 
-  <main class="writing-surface">
+  <main class="writing-surface" aria-label="Journal editor">
     @if (isLoadingEntry) {
     <p class="status-copy" role="status">Loading journal entry...</p>
     } @else if (loadError) {
     <p class="error-text" role="alert">{{ loadError }}</p>
     } @else if (isJournalReady) {
-    <div class="title-row">
-      <input type="text" class="title-input" [value]="journalTitle" (input)="onTitleInput($event)"
-        placeholder="Give this entry a title..." aria-label="Journal entry title" />
-      <div class="title-meta">
-        <span>{{ todayLabel }}</span>
-        <span>·</span>
-        <span>{{ characterCount }} characters</span>
-      </div>
-    </div>
-
     @if (saveError) {
     <p class="error-text" role="alert">
       {{ saveError }}
@@ -61,58 +53,13 @@
     </p>
     }
 
-    <div class="editor-shell">
-      <app-journal-editor [initialContent]="editorContent" [editable]="true"
-        (contentChange)="onJournalContentChange($event)"></app-journal-editor>
-    </div>
-
-    @if(journalId){
-    <app-entry-analysis [journalId]="journalId"></app-entry-analysis>
-    }
-
-    <!-- <footer class="actions-bar flex flex-wrap items-center justify-between gap-4
-         border-t border-[#302D29] px-4 py-4 sm:px-6"> -->
-
-      <!-- Status / Error -->
-      <!-- <div class="min-w-0 flex-1">
-        @if (saveError) {
-        <p class="flex items-center gap-2 text-sm text-red-400" role="alert">
-          <svg lucideCircleAlert class="h-4 w-4 shrink-0" aria-hidden="true"></svg>
-          <span>{{ saveError }}</span>
-        </p>
-        } @else {
-        <div class="flex items-center gap-2 text-xs text-[#8C8982]">
-          <svg lucideShieldCheck class="h-4 w-4 shrink-0 text-[#7E9B80]" aria-hidden="true"></svg>
-          <span>Private &amp; encrypted</span>
-        </div>
-        }
-      </div> -->
-
-      <!-- Actions -->
-      <!-- <div class="flex shrink-0 items-center justify-end gap-3">
-        <button type="button" class="save-button inline-flex h-10 items-center justify-center gap-2
-             rounded-lg border border-[#D9A13B] bg-[#F5B544]
-             px-5 text-sm font-semibold text-[#211B10]
-             transition-all duration-200
-             hover:border-[#E9B950] hover:bg-[#E9B950]
-             active:scale-[0.98]
-             focus-visible:outline-none focus-visible:ring-2
-             focus-visible:ring-[#F5B544]/50 focus-visible:ring-offset-2
-             focus-visible:ring-offset-[#151515]
-             disabled:cursor-not-allowed disabled:opacity-50" (click)="saveEntry()" [disabled]="!canSaveEntry">
-
-          @if (isSaving) {
-          <span class="inline-block h-4 w-4 animate-spin rounded-full
-                 border-2 border-current border-r-transparent" aria-hidden="true">
-          </span>
-          }
-
-          <span>
-            {{ isSaving ? 'Saving...' : journalMode === 'create' ? 'Save entry' : 'Save changes' }}
-          </span>
-        </button>
-      </div> -->
-    <!-- </footer> -->
+    <app-journal-editor [initialContent]="editorContent" [editable]="true"
+      (contentChange)="onJournalContentChange($event)">
+      <textarea rows="1" class="title-input" [value]="journalTitle" (input)="onTitleInput($event)"
+        (keydown)="onTitleKeydown($event)" placeholder="Title" aria-label="Journal entry title"
+        enterkeyhint="next"></textarea>
+      <span class="character-count">{{ characterCount }} characters</span>
+    </app-journal-editor>
     }
   </main>
 </div>
@@ -120,4 +67,11 @@
 @if (showUnsavedChangesModal) {
 <app-unsaved-changes-modal (stay)="keepWriting()" (discard)="discardChanges()">
 </app-unsaved-changes-modal>
+}
+
+@if (showDeleteConfirmation) {
+<app-confirm-box title="Delete this journal?"
+  message="This will remove the entry and any unsaved changes."
+  confirmText="Delete journal" cancelText="Keep journal" variant="danger"
+  [isLoading]="isDeleting || isSaving" (confirm)="confirmDelete()" (cancel)="showDeleteConfirmation = false" />
 }

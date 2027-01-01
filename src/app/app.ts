@@ -32,6 +32,7 @@ export class App {
 
   readonly showAuthenticatedChrome = signal(false);
   readonly showDefaultHeader = signal(false);
+  readonly showHomeGreeting = signal(false);
   readonly aiUnavailable = signal(false);
   readonly aiWarningDismissed = signal(false);
 
@@ -60,6 +61,7 @@ export class App {
           .root.children['primary']?.segments[0]?.path;
         const isAuthenticatedRoute =
           firstSegment === 'home' || firstSegment === 'journal' || firstSegment === 'chat' || firstSegment === 'insights';
+        this.showHomeGreeting.set(firstSegment === 'home');
         this.showAuthenticatedChrome.set(isAuthenticatedRoute);
         this.showDefaultHeader.set(
           isAuthenticatedRoute && firstSegment !== 'chat',

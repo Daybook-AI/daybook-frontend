@@ -5,10 +5,12 @@ import { JournalService } from '../../../../core/services/journal.service';
 import { finalize, map, Subscription } from 'rxjs';
 import { extractJournalText } from '../../../../core/services/journal-draft.service';
 import { Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { LucideArrowRight, LucideChevronRight, LucideHistory } from '@lucide/angular';
 
 @Component({
   selector: 'app-recent-journals',
-  imports: [],
+  imports: [DatePipe, LucideArrowRight, LucideChevronRight, LucideHistory],
   templateUrl: './recents.html',
   styleUrl: './recents.scss',
 })
@@ -62,10 +64,9 @@ export class RecentsJournalComponent implements OnInit {
         next: (journals) => {
           this.entries = journals.map((journal) => ({
             id: journal.id,
+            title: journal.title?.trim() || 'Untitled entry',
             content: extractJournalText(journal.content),
-            category: journal.tags?.[0] ?? 'Personal',
-            dateLabel: this.formatDate(journal.createdAt),
-            aiTag: null,
+            createdAt: journal.createdAt,
           }));
         },
         error: () => {
@@ -73,14 +74,4 @@ export class RecentsJournalComponent implements OnInit {
         },
       });
   }
-
-  private formatDate(value: string): string {
-    return new Date(value).toLocaleString([], {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
-
 }

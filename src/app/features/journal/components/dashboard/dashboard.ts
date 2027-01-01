@@ -3,9 +3,6 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EChartsCoreOption } from 'echarts/core';
 import { Subscription } from 'rxjs';
-import { InsightService } from '../../../../core/services/insight.service';
-import { InsightCardComponent } from '../../../insights/components/insight-card/insight-card';
-import { IInsightListItem } from '../../../insights/interfaces/insight.interface';
 import { DashboardChartComponent } from './dashboard-chart';
 import { DashboardAnalytics, DashboardService, PatternFrequency } from './dashboard.service';
 
@@ -37,13 +34,12 @@ const valueAxis = { axisLabel: { color: muted }, splitLine: { lineStyle: { color
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, DashboardChartComponent, InsightCardComponent],
+  imports: [RouterLink, DashboardChartComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class DashboardComponent implements OnInit {
   private readonly service = inject(DashboardService);
-  private readonly insightService = inject(InsightService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
   readonly periods = [7, 30, 90];
@@ -52,9 +48,6 @@ export class DashboardComponent implements OnInit {
   loading = true;
   error = false;
   data?: DashboardAnalytics;
-  insights: IInsightListItem[] = [];
-  insightsLoading = true;
-  insightsError = false;
   activity!: EChartsCoreOption;
   emotionalDistribution!: EChartsCoreOption;
   themeDistribution!: EChartsCoreOption;
@@ -70,7 +63,6 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.reload();
-    this.loadInsights();
   }
 
   selectPeriod(days: number): void {
@@ -101,24 +93,6 @@ export class DashboardComponent implements OnInit {
         error: () => {
           this.error = true;
           this.loading = false;
-        },
-      });
-  }
-
-  loadInsights(): void {
-    this.insightsLoading = true;
-    this.insightsError = false;
-    this.insightService
-      .findActive({ page: 1, limit: 3 })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.insights = response.data;
-          this.insightsLoading = false;
-        },
-        error: () => {
-          this.insightsError = true;
-          this.insightsLoading = false;
         },
       });
   }

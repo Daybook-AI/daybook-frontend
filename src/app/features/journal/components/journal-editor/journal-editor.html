@@ -1,4 +1,9 @@
 <div class="journal-editor">
+    <div class="editor-body">
+        <ng-content select=".title-input"></ng-content>
+        <div #editorElement></div>
+    </div>
+
     @if (editable) {
     <div class="editor-toolbar" role="toolbar" aria-label="Journal formatting">
         <button type="button" [class.active]="isActive('paragraph')" [attr.aria-pressed]="isActive('paragraph')"
@@ -79,10 +84,8 @@
         <button type="button" (click)="redo()" [disabled]="!canRedo()" title="Redo" aria-label="Redo">
             ↷
         </button>
+        <ng-content select=".character-count"></ng-content>
     </div>
     }
 
-    <div class="editor-body">
-        <div #editorElement></div>
-    </div>
 </div>

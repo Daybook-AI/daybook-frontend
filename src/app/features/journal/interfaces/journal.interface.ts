@@ -3,10 +3,9 @@ import { IPaginationQuery } from "../../../core/shared/interfaces/pagination";
 
 export interface IJournalEntry {
   id: number;
+  title: string;
   content: string;
-  category: string;
-  dateLabel: string;
-  aiTag: string | null;
+  createdAt: string;
 }
 
 export interface IJournalPayload {

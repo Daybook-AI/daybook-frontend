@@ -123,6 +123,10 @@ export class JournalEditorComponent
     }
   }
 
+  focusStart(): void {
+    this.editor?.commands.focus('start');
+  }
+
   toggleBold(): void {
     this.editor?.chain().focus().toggleBold().run();
   }
