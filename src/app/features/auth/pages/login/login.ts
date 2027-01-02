@@ -8,6 +8,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
+import { demoAccount } from '../../../../../environments/demo-account';
 
 @Component({
   selector: 'app-login',
@@ -72,6 +73,14 @@ export class LoginComponent {
             error?.error?.message ?? 'Unable to sign in. Please try again.';
         },
       });
+  }
+
+  signInAsDemo(): void {
+    if (this.isLoading) return;
+    this.isForgotPassword = false;
+    this.loginForm.get('password')?.enable();
+    this.loginForm.setValue(demoAccount);
+    this.onSubmit();
   }
 
   togglePassword(): void {
